@@ -151,6 +151,10 @@
         "format-icons": ["", "", "", "", "", "", "", "", ""],
         "min-brightness": 1
     },
+    "hyprland/language": {
+        "keyboard-name": "at-translated-set-2-keyboard",
+        "format": "{short}"
+    },
     "battery": {
         "states": {
             // "good": 95,
