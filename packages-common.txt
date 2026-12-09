@@ -12,6 +12,8 @@ nano
 networkmanager
 openssh
 otf-font-awesome
+pipewire-jack
+pipewire-pulse
 sudo
 thunar
 timeshift
