@@ -1,0 +1,2 @@
+# Close notifications after 5 seconds (0 = never)
+default-timeout=5000
