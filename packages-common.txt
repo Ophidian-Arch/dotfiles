@@ -1,5 +1,6 @@
 base
 btrfs-progs
+firefox
 fuzzel
 git
 hyprland
@@ -20,5 +21,6 @@ pipewire-pulse
 sudo
 thunar
 timeshift
+ttf-liberation
 waybar
 zram-generator
