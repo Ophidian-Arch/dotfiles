@@ -3,6 +3,7 @@ btrfs-progs
 fuzzel
 git
 hyprland
+hyprpaper
 inotify-tools
 kitty
 less
