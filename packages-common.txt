@@ -1,4 +1,5 @@
 base
+blueman
 bluez
 bluez-utils
 brightnessctl
@@ -29,6 +30,7 @@ man-db
 mesa-utils
 nano
 networkmanager
+network-manager-applet
 nm-connection-editor
 noto-fonts
 noto-fonts-emoji
@@ -39,11 +41,13 @@ pavucontrol
 pipewire-jack
 pipewire-pulse
 power-profiles-daemon
+qemu-guest-agent
 qt6ct
 qt6-multimedia-ffmpeg
 rtkit
 satty
 slurp
+spice-vdagent
 sudo
 thunar
 timeshift
