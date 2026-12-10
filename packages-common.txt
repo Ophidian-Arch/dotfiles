@@ -18,6 +18,7 @@ openssh
 otf-font-awesome
 pipewire-jack
 pipewire-pulse
+rtkit
 sudo
 thunar
 timeshift
