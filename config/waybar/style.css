@@ -5,8 +5,8 @@
 }
 
 window#waybar {
-    background-color: rgba(43, 48, 59, 0.5);
-    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
+    background-color: #0d0d0f;
+    border-bottom: 2px solid #c1121f;
     color: #ffffff;
     transition-property: background-color;
     transition-duration: .5s;
@@ -328,4 +328,10 @@ label:focus {
 
 #privacy-item.location {
     background-color: #00afff;
+}
+
+/* Minimal dark overrides */
+#clock, #cpu, #memory, #backlight, #network, #pulseaudio, #temperature, #battery, #tray, #idle_inhibitor, #language {
+    background-color: transparent;
+    color: #c8c8d0;
 }
