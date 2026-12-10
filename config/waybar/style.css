@@ -86,22 +86,22 @@ window#waybar {
 #idle_inhibitor:hover,
 #language:hover {
     background-color: @surface_hi;
-    color: #ffffff;
+    color: @text;
 }
 
 /* Specific colors for certain modules */
 #clock {
     font-weight: bold;
-    color: #ffffff;
+    color: @text;
 }
 
 #pulseaudio.muted {
-    color: #eb4d4b;
+    color: @warning;
 }
 
 #temperature.critical {
-    background-color: #eb4d4b;
-    color: #ffffff;
+    background-color: @warning;
+    color: @text;
 }
 
 #tray {
