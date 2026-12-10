@@ -146,7 +146,7 @@ echo "Ophidian:Ophidian" | chpasswd
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 
 # Enable NetworkManager
-systemctl enable NetworkManager
+systemctl enable NetworkManager bluetooth udisks2 fstrim.timer power-profiles-daemon greetd
 CHROOT_EOF
 
 # 9. Install and Configure Bootloader (GRUB + grub-btrfs)
@@ -187,10 +187,23 @@ cp -r "$SCRIPT_DIR" /mnt/home/Ophidian/dotfiles
 # Enter chroot to fix ownership and create symlinks
 arch-chroot /mnt /bin/bash <<'CHROOT_EOF'
 chown -R Ophidian:Ophidian /home/Ophidian/dotfiles
+
+# System-level symlink for Greetd
+mkdir -p /etc/greetd
+ln -sf /home/Ophidian/dotfiles/config/greetd/config.toml /etc/greetd/config.toml
+
+# User-level symlinks
 sudo -u Ophidian bash -c '
   mkdir -p ~/.config
   ln -sf ~/dotfiles/config/hypr ~/.config/hypr
   ln -sf ~/dotfiles/config/waybar ~/.config/waybar
   ln -sf ~/dotfiles/config/mako ~/.config/mako
+  ln -sf ~/dotfiles/config/gtk-3.0 ~/.config/gtk-3.0
+  ln -sf ~/dotfiles/config/gtk-4.0 ~/.config/gtk-4.0
 '
+
+# Set dark theme for GTK apps (requires dbus in chroot)
+sudo -u Ophidian dbus-run-session gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+sudo -u Ophidian dbus-run-session gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+sudo -u Ophidian dbus-run-session gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
 CHROOT_EOF
