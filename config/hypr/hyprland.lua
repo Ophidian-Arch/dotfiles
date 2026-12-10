@@ -383,3 +383,4 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "quick",
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "quick", style = "slide" })
 hl.animation({ leaf = "layers",     enabled = true, speed = 2, bezier = "quick", style = "fade" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 2, bezier = "quick" })
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
