@@ -1,5 +1,6 @@
 base
 btrfs-progs
+easyeffects
 firefox
 fuzzel
 git
@@ -16,8 +17,10 @@ nano
 networkmanager
 openssh
 otf-font-awesome
+pavucontrol
 pipewire-jack
 pipewire-pulse
+qt6-multimedia-ffmpeg
 rtkit
 sudo
 thunar
