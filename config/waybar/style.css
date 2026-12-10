@@ -9,7 +9,6 @@ window#waybar {
     background-color: rgba(13, 13, 15, 0.85); /* Dark transparent background */
     border: 2px solid #c1121f;                /* Blood red border */
     border-radius: 15px;                      /* Rounded corners */
-    margin: 8px 16px;                         /* Floating effect */
 }
 
 /* Add spacing between all modules */
@@ -62,7 +61,7 @@ window#waybar {
 #idle_inhibitor,
 #language {
     background-color: #1a1a1e; /* Slightly lighter dark for the pills */
-    padding: 0 12px;
+    padding: 4px 12px;
     margin: 0 4px;
     border-radius: 10px;
     color: #c8c8d0;
