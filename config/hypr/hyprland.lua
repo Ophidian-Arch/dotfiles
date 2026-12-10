@@ -99,7 +99,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
+            active_border   = "rgba(c1121fff)",
             inactive_border = "rgba(595959aa)",
         },
 
@@ -375,3 +375,11 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- Custom snappy animations
+hl.animation({ leaf = "windows",    enabled = true, speed = 3, bezier = "quick", style = "slide" })
+hl.animation({ leaf = "windowsIn",  enabled = true, speed = 2, bezier = "quick", style = "slide" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "quick", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "quick", style = "slide" })
+hl.animation({ leaf = "layers",     enabled = true, speed = 2, bezier = "quick", style = "fade" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 2, bezier = "quick" })
