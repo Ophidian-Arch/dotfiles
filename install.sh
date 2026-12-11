@@ -200,7 +200,7 @@ pacman -S --noconfirm grub grub-btrfs
 
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
     pacman -S --noconfirm efibootmgr
-    grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --removable
+    grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --removable --modules="btrfs"
 else
     grub-install --target=i386-pc --modules="btrfs" "$TARGET_DISK"
 fi
@@ -241,7 +241,7 @@ chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/dotfiles
 
 # System-level symlink for Greetd
 mkdir -p /etc/greetd
-ln -sf /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml
+cp /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml && chown root:root /etc/greetd/config.toml && chmod 644 /etc/greetd/config.toml
 
 # User-level symlinks
 runuser -u $NEW_USER -- bash -c '
@@ -254,7 +254,7 @@ runuser -u $NEW_USER -- bash -c '
 '
 
 # Set dark theme for GTK apps (requires dbus in chroot)
-runuser -u $NEW_USER -- dbus-run-session gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-runuser -u $NEW_USER -- dbus-run-session gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-runuser -u $NEW_USER -- dbus-run-session gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
 CHROOT_EOF
