@@ -7,6 +7,7 @@ set -euo pipefail
 read -r -p "Enter username: " NEW_USER
 read -r -p "Enter timezone (e.g., Australia/Sydney): " TIMEZONE
 read -r -p "Enter locale (e.g., en_AU.UTF-8): " LOCALE
+read -r -p "Enter hostname (e.g., arch-laptop): " HOSTNAME
 
 # Validate inputs
 if [[ ! "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
@@ -162,7 +163,7 @@ locale-gen
 echo "LANG=$LOCALE" > /etc/locale.conf
 
 # Set hostname
-echo "arch-hypr" > /etc/hostname
+echo "$HOSTNAME" > /etc/hostname
 
 # Set root password (default to 'root' for the automated script)
 echo "root:root" | chpasswd
@@ -187,7 +188,7 @@ if [[ "$BOOT_MODE" == "UEFI" ]]; then
     pacman -S --noconfirm efibootmgr
     grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --removable
 else
-    grub-install --target=i386-pc "$TARGET_DISK"
+    grub-install --target=i386-pc --modules="btrfs" "$TARGET_DISK"
 fi
 
 # Generate the main GRUB config
