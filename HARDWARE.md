@@ -1,17 +1,27 @@
-# Hardware-specific items (detected by the install script)
+# Hardware Test Matrix & Notes
 
-Packages (not in packages-common.txt):
-- linux-firmware
-- mesa (and the GPU driver for Intel, AMD or NVIDIA)
-- intel-ucode or amd-ucode (CPU microcode)
-- brightnessctl (only if the machine has a backlight)
-- efibootmgr, grub, grub-btrfs (boot setup; UEFI only for efibootmgr)
+## Machine 1: The Acer (Legacy Test)
+- **CPU:** Intel (Integrated Graphics Only)
+- **Boot Mode:** Likely BIOS (but tests UEFI fallback)
+- **Notes:** Will not use NVIDIA drivers. Tests the basic Mesa/i915 setup.
 
-Settings:
-- Disk name (the VM uses /dev/vda; do not hard-code it)
-- keyboard-name in config/waybar/config.jsonc (hyprland/language module)
-- Battery and temperature modules: Waybar disables them when missing
+## Machine 2: Alienware (GTX 1060)
+- **CPU:** Intel + NVIDIA GTX 1060 (Pascal)
+- **Boot Mode:** UEFI
+- **Notes:** Requires the proprietary `nvidia` driver. Tests hybrid graphics and PRIME.
 
-To retest on real hardware:
-- hyprpaper (wallpaper): failed in the VM with a buffer allocation error
-- hyprlauncher: same error in the VM; fuzzel is used instead
+## Machine 3: Alienware (RTX 2080 Super)
+- **CPU:** Intel + NVIDIA RTX 2080 Super (Turing)
+- **Boot Mode:** UEFI
+- **Notes:** Uses the same `nvidia` driver. Requires `nvidia_drm.modeset=1` for Wayland.
+
+## VM (Development Environment)
+- **GPU:** Virtio (Software Rendering)
+- **Notes:** Does not test 3D acceleration, hyprpaper, or blur.
+
+## Retest on Real Hardware
+- [ ] Hyprpaper (wallpaper)
+- [ ] EasyEffects (if it renders without MESA-EGL errors)
+- [ ] 3D acceleration (glxinfo -B should show the real GPU)
+- [ ] Bluetooth and Wi-Fi (using nm-applet / blueman)
+- [ ] Battery / Backlight controls (Waybar modules)

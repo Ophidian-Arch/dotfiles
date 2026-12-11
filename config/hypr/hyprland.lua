@@ -384,3 +384,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "quick",
 hl.animation({ leaf = "layers",     enabled = true, speed = 2, bezier = "quick", style = "fade" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 2, bezier = "quick" })
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+
+-- NVIDIA Environment Variables (Ignored if no NVIDIA GPU is present)
+hl.env("LIBVA_DRIVER_NAME", "nvidia")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")

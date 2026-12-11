@@ -8,6 +8,19 @@ read -r -p "Enter username: " NEW_USER
 read -r -p "Enter timezone (e.g., Australia/Sydney): " TIMEZONE
 read -r -p "Enter locale (e.g., en_AU.UTF-8): " LOCALE
 
+# Validate inputs
+if [[ ! "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+    echo "ERROR: Invalid username. Must start with a letter or underscore, and contain only lowercase letters, numbers, underscores, or hyphens."
+    exit 1
+fi
+if [[ ! -f "/usr/share/zoneinfo/$TIMEZONE" ]]; then
+    echo "ERROR: Invalid timezone. Please check /usr/share/zoneinfo."
+    exit 1
+fi
+if ! grep -q "^$LOCALE" /etc/locale.gen 2>/dev/null && ! grep -q "^$LOCALE" /usr/share/i18n/SUPPORTED 2>/dev/null; then
+    echo "ERROR: Invalid locale."
+    exit 1
+fi
 
 # 1. Detect Boot Mode
 if [ -d /sys/firmware/efi/efivars ]; then
@@ -54,7 +67,7 @@ echo "GPU packages to install: $GPU_PKGS"
 echo "--- Available Disks ---"
 lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
 echo "-----------------------"
-read -p "Enter the target disk (e.g., /dev/nvme0n1 or /dev/vda): " TARGET_DISK
+read -r -p "Enter the target disk (e.g., /dev/nvme0n1 or /dev/vda): " TARGET_DISK
 
 if [[ ! -b "$TARGET_DISK" ]]; then
     echo "ERROR: $TARGET_DISK is not a valid block device."
@@ -63,7 +76,7 @@ fi
 echo "Selected disk: $TARGET_DISK"
 
 # 5. Partition and Format (WARNING: Destructive!)
-read -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type YES to continue: " ERASE_CONFIRM
+read -r -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type YES to continue: " ERASE_CONFIRM
 if [[ "$ERASE_CONFIRM" != "YES" ]]; then
     echo "Aborting."
     exit 1
@@ -178,7 +191,10 @@ else
 fi
 
 # Generate the main GRUB config
-grub-mkconfig -o /boot/grub/grub.cfg
+if [[ "$GPU_PKGS" == *"nvidia"* ]]; then
+    echo "Applying NVIDIA Wayland kernel parameters..."
+    sed -i 's/GRUB_CMDLINE_LINUX_DEFAULT="/GRUB_CMDLINE_LINUX_DEFAULT="nvidia_drm.modeset=1 /' /etc/default/grub
+fi
 
 # Configure grub-btrfsd to watch Timeshift instead of Snapper
 mkdir -p /etc/systemd/system/grub-btrfsd.service.d
@@ -202,7 +218,7 @@ echo "swap-priority = 100" >> /mnt/etc/systemd/zram-generator.conf
 echo "fs-type = swap" >> /mnt/etc/systemd/zram-generator.conf
 
 # Copy the dotfiles repo into the new user's home directory
-cp -r "$SCRIPT_DIR" /mnt/home/$NEW_USER/dotfiles
+cp -R "$SCRIPT_DIR" "/mnt/home/$NEW_USER/dotfiles"
 
 # Enter chroot to fix ownership and create symlinks
 arch-chroot /mnt /bin/bash <<CHROOT_EOF
