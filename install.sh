@@ -14,6 +14,10 @@ if [[ ! "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
     echo "ERROR: Invalid username. Must start with a letter or underscore, and contain only lowercase letters, numbers, underscores, or hyphens."
     exit 1
 fi
+if [[ ! "$HOSTNAME" =~ ^[a-zA-Z0-9-]+$ ]]; then
+    echo "ERROR: Invalid hostname. Use only letters, numbers, and hyphens."
+    exit 1
+fi
 if [[ ! -f "/usr/share/zoneinfo/$TIMEZONE" ]]; then
     echo "ERROR: Invalid timezone. Please check /usr/share/zoneinfo."
     exit 1
@@ -64,6 +68,13 @@ else
 fi
 echo "GPU packages to install: $GPU_PKGS"
 
+# Detect if running in a VM
+if [[ "$(systemd-detect-virt)" != "none" ]]; then
+    IS_VM="yes"
+else
+    IS_VM="no"
+fi
+
 # 4. Select Target Disk
 echo "--- Available Disks ---"
 lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
@@ -77,8 +88,8 @@ fi
 echo "Selected disk: $TARGET_DISK"
 
 # 5. Partition and Format (WARNING: Destructive!)
-read -r -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type YES to continue: " ERASE_CONFIRM
-if [[ "$ERASE_CONFIRM" != "YES" ]]; then
+read -r -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type the device name ($TARGET_DISK) to continue: " ERASE_CONFIRM
+if [[ "$ERASE_CONFIRM" != "$TARGET_DISK" ]]; then
     echo "Aborting."
     exit 1
 fi
@@ -86,10 +97,8 @@ fi
 # Ensure formatting tools are installed (Live ISO has them, but just in case)
 pacman -Sy --noconfirm dosfstools btrfs-progs arch-install-scripts
 
-if mountpoint -q /mnt; then fuser -km /mnt 2>/dev/null || true; umount -R /mnt 2>/dev/null || true; fi
+if mountpoint -q /mnt; then pkill gpg-agent 2>/dev/null || true; umount -R /mnt 2>/dev/null || true; fi
 echo "Wiping $TARGET_DISK..."
-wipefs -af "$TARGET_DISK"
-
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
     echo "Creating GPT partition table (UEFI)..."
     sfdisk "$TARGET_DISK" <<EOL
@@ -98,11 +107,11 @@ size=1G, type=U
 type=L
 EOL
 elif [[ "$BOOT_MODE" == "BIOS" ]]; then
-    echo "Creating DOS partition table (BIOS)..."
+    echo "Creating GPT partition table (BIOS)..."
     sfdisk "$TARGET_DISK" <<EOL
-label: dos
-size=1M, type=83
-type=83
+label: gpt
+size=1M, type=21686148-6449-6E6F-744E-656564454649
+type=L
 EOL
 fi
 
@@ -167,6 +176,11 @@ echo "$HOSTNAME" > /etc/hostname
 
 # Set root password (default to 'root' for the automated script)
 echo "root:root" | chpasswd
+
+# Disable PAM lockout ONLY in VMs (for testing)
+if [[ "$IS_VM" == "yes" ]]; then
+    echo "deny = 0" > /etc/security/faillock.conf
+fi
 
 # Create user and set password
 useradd -m -G wheel -s /bin/bash $NEW_USER
