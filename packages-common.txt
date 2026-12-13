@@ -53,6 +53,7 @@ thunar
 timeshift
 ttf-jetbrains-mono-nerd
 ttf-liberation
+ttf-roboto
 tumbler
 udisks2
 waybar
