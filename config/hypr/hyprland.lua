@@ -99,7 +99,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = "rgba(c1121fff)",
+            active_border   = { colors = { "rgba(39ff14ff)", "rgba(0a1f0aff)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
 
@@ -388,3 +388,13 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 -- NVIDIA Environment Variables (Ignored if no NVIDIA GPU is present)
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+
+-- Satty: float, centre and keep opaque so the toolbar is never cut off
+hl.window_rule({
+    name   = "float-satty",
+    match  = { class = "com.gabm.satty" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.7", "monitor_h * 0.7" },
+    opaque = true,
+})
