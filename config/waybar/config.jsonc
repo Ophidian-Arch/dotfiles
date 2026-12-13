@@ -10,23 +10,22 @@
     // Choose the order of the modules
     "modules-left": [
         "hyprland/workspaces",
-        "hyprland/submap"
+        "hyprland/submap",
+        "cpu",
+        "memory",
+        "temperature"
     ],
     "modules-center": [
-        "hyprland/window"
+        "clock"
     ],
     "modules-right": [
         "idle_inhibitor",
         "pulseaudio",
         "network",
-        "cpu",
-        "memory",
-        "temperature",
         "backlight",
         "hyprland/language",
         "battery",
         "battery#bat2",
-        "clock",
         "tray"
     ],
     // Modules configuration
