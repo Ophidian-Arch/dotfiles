@@ -6,6 +6,7 @@ brightnessctl
 btrfs-progs
 cliphist
 easyeffects
+lsp-plugins-lv2
 firefox
 fuzzel
 git
