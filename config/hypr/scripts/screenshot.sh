@@ -15,7 +15,7 @@ sleep 0.2
 
 case $CHOICE in
     "Region")
-        if grim -g "$(slurp)" - | satty -f - -o "$FILE_NAME"; then
+        if grim -g "$(slurp)" - | GSK_RENDERER=gl satty -f - -o "$FILE_NAME"; then
             exit 0
         fi
         ;;
@@ -23,12 +23,12 @@ case $CHOICE in
         # Get the exact coordinates and size of the active window using jq
         GEOM=$(hyprctl activewindow -j | jq -r 'if .at then "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])" else "none" end')
         if [ "$GEOM" != "none" ]; then
-            grim -g "$GEOM" - | satty -f - -o "$FILE_NAME"
+            grim -g "$GEOM" - | GSK_RENDERER=gl satty -f - -o "$FILE_NAME"
         else
             notify-send "Screenshot Error" "No active window found." 
         fi
         ;;
     "Full Screen")
-        grim - | satty -f - -o "$FILE_NAME"
+        grim - | GSK_RENDERER=gl satty -f - -o "$FILE_NAME"
         ;;
 esac
