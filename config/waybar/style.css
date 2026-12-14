@@ -34,7 +34,7 @@ window#waybar {
     padding: 0 14px;
     color: @muted;
     background: transparent;
-    border-radius: 14px;
+    border-radius: 6px;
     transition: all 0.3s ease;
 }
 
@@ -69,7 +69,7 @@ window#waybar {
     background-color: @surface;
     padding: 4px 12px;
     margin: 0 4px;
-    border-radius: 10px;
+    border-radius: 6px;
     color: @text;
 }
 
@@ -121,9 +121,9 @@ window#waybar.empty #window {
 .modules-left,
 .modules-center,
 .modules-right {
-    background-color: alpha(@surface, 0.85);
+    background-color: alpha(@surface, 0.60);
     border: 1px solid @surface_hi;
-    border-radius: 14px;
+    border-radius: 6px;
     padding: 0 6px;
 }
 
