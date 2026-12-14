@@ -49,7 +49,6 @@ local browser     = "firefox"
 --   hl.exec_cmd("waybar & hyprpaper & firefox")
 -- end)
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("waybar")
   hl.exec_cmd("hyprpaper")
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type text --watch cliphist store'")
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type image --watch cliphist store'")
@@ -130,9 +129,10 @@ hl.config({
 
         blur = {
             enabled   = true,
-            size      = 5,
-            passes    = 2,
+            size      = 3,
+            passes    = 1,
             vibrancy  = 0.1696,
+            noise     = 0,
         },
     },
 
