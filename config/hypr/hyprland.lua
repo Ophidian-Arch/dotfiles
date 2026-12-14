@@ -398,3 +398,6 @@ hl.window_rule({
     size   = { "monitor_w * 0.7", "monitor_h * 0.7" },
     opaque = true,
 })
+
+-- Toggle full opacity on the active window (view images/video without the frosted look)
+hl.bind(mainMod .. " + O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
