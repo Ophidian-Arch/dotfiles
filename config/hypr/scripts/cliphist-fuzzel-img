@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Clipboard history picker for fuzzel, with image thumbnails.
+# Needs: cliphist, fuzzel (dmenu icon support), wl-clipboard.
+set -u
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/cliphist-thumbs"
+mkdir -p "$cache"
+
+choice=$(
+  cliphist list | while IFS=$'\t' read -r id preview; do
+    if [[ $preview == '[[ binary data'* ]]; then
+      img="$cache/$id.png"
+      [[ -f $img ]] || cliphist decode "$id" > "$img"
+      printf '%s\t%s\0icon\x1f%s\n' "$id" "$preview" "$img"
+    else
+      printf '%s\t%s\n' "$id" "$preview"
+    fi
+  done | fuzzel --dmenu
+)
+
+[[ -n $choice ]] || exit 0
+cliphist decode <<< "$choice" | wl-copy
