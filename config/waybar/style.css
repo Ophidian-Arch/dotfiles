@@ -73,6 +73,12 @@ window#waybar {
     color: @text;
 }
 
+/* Fixed width so two-digit CPU and memory don't resize the island */
+#cpu,
+#memory {
+    min-width: 60px;
+}
+
 /* Highlight modules on hover */
 #clock:hover,
 #cpu:hover,
