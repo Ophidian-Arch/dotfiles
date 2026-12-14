@@ -97,7 +97,7 @@ hl.config({
         gaps_in  = 5,
         gaps_out = 20,
 
-        border_size = 2,
+        border_size = 1,
 
         col = {
             active_border   = { colors = { "rgba(39ff14ff)", "rgba(0a1f0aff)" }, angle = 45 },
@@ -114,7 +114,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 6,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -130,8 +130,8 @@ hl.config({
 
         blur = {
             enabled   = true,
-            size      = 3,
-            passes    = 1,
+            size      = 5,
+            passes    = 2,
             vibrancy  = 0.1696,
         },
     },
@@ -367,6 +367,11 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Blur for the bar, notifications (mako) and launcher (fuzzel)
+hl.layer_rule({ match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.3 })
+hl.layer_rule({ match = { namespace = "^notifications$" }, blur = true, ignore_alpha = 0.3 })
+hl.layer_rule({ match = { namespace = "^launcher$" }, blur = true, ignore_alpha = 0.3 })
 
 -- Hyprland-run windowrule
 hl.window_rule({
