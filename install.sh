@@ -9,6 +9,22 @@ read -r -p "Enter timezone (e.g., Australia/Sydney): " TIMEZONE
 read -r -p "Enter locale (e.g., en_AU.UTF-8): " LOCALE
 read -r -p "Enter hostname (e.g., arch-laptop): " HOSTNAME
 
+# Prompt for a password (hashed immediately; plaintext is never stored)
+prompt_password() {
+    command -v openssl >/dev/null || { echo "ERROR: openssl not found."; exit 1; }
+    local p1 p2
+    while true; do
+        read -r -s -p "Enter password for $NEW_USER (also used for root): " p1; echo
+        read -r -s -p "Confirm password: " p2; echo
+        if [[ -z "$p1" ]]; then echo "Password cannot be empty."; continue; fi
+        if [[ "$p1" != "$p2" ]]; then echo "Passwords do not match."; continue; fi
+        break
+    done
+    PASS_HASH="$(printf '%s' "$p1" | openssl passwd -6 -stdin)"
+    unset p1 p2
+}
+prompt_password
+
 # Validate inputs
 if [[ ! "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
     echo "ERROR: Invalid username. Must start with a letter or underscore, and contain only lowercase letters, numbers, underscores, or hyphens."
@@ -174,17 +190,13 @@ echo "LANG=$LOCALE" > /etc/locale.conf
 # Set hostname
 echo "$HOSTNAME" > /etc/hostname
 
-# Set root password (default to 'root' for the automated script)
-echo "root:root" | chpasswd
-
 # Disable PAM lockout ONLY in VMs (for testing)
 if [[ "$IS_VM" == "yes" ]]; then
     echo "deny = 0" > /etc/security/faillock.conf
 fi
 
-# Create user and set password
+# Create user (password is set from the host after this block)
 useradd -m -G wheel -s /bin/bash $NEW_USER
-echo "$NEW_USER:$NEW_USER" | chpasswd
 
 # Configure sudoers (uncomment wheel group)
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
@@ -192,6 +204,9 @@ sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 # Enable NetworkManager
 systemctl enable NetworkManager bluetooth udisks2 fstrim.timer power-profiles-daemon greetd
 CHROOT_EOF
+
+# Set passwords from the host (hash arrives via stdin; never in a heredoc or on a command line)
+printf 'root:%s\n%s:%s\n' "$PASS_HASH" "$NEW_USER" "$PASS_HASH" | arch-chroot /mnt chpasswd -e
 
 # 9. Install and Configure Bootloader (GRUB + grub-btrfs)
 echo "Installing bootloader and configuring GRUB..."
