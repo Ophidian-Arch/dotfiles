@@ -251,6 +251,7 @@ runuser -u $NEW_USER -- bash -c '
   ln -sf ~/dotfiles/config/waybar ~/.config/waybar
   ln -sf ~/dotfiles/config/mako ~/.config/mako
   ln -sf ~/dotfiles/config/fuzzel ~/.config/fuzzel
+  ln -sf ~/dotfiles/config/kitty ~/.config/kitty
   ln -sf ~/dotfiles/config/gtk-3.0 ~/.config/gtk-3.0
   ln -sf ~/dotfiles/config/gtk-4.0 ~/.config/gtk-4.0
 '
