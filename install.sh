@@ -261,3 +261,28 @@ runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings s
 runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
 CHROOT_EOF
+
+# 11. Install Sublime Text from Sublime HQ's official pacman repo (no AUR)
+echo "Installing Sublime Text..."
+arch-chroot /mnt /bin/bash <<'SUBLIME_EOF' || { echo "ERROR: Sublime Text install failed. The system is bootable; see install.sh step 11 to retry."; exit 1; }
+set -euo pipefail
+SUBLIME_FPR="1EDDE2CDFC025D17F6DA9EC0ADAE6AD28A8F901A"
+curl -fsSL -o /tmp/sublimehq-pub.gpg https://download.sublimetext.com/sublimehq-pub.gpg
+FPRS=$(gpg --show-keys --with-colons /tmp/sublimehq-pub.gpg | awk -F: '$1 == "fpr" { print $10 }')
+[[ "$FPRS" == *"$SUBLIME_FPR"* ]] || { echo "Sublime key fingerprint mismatch"; exit 1; }
+pacman-key --add /tmp/sublimehq-pub.gpg
+pacman-key --lsign-key "$SUBLIME_FPR"
+if ! grep -qF '[sublime-text]' /etc/pacman.conf; then
+    printf '\n[sublime-text]\nServer = https://download.sublimetext.com/arch/stable/x86_64\n' >> /etc/pacman.conf
+fi
+pacman -Syu --noconfirm sublime-text
+rm -f /tmp/sublimehq-pub.gpg
+SUBLIME_EOF
+
+# 12. Make Sublime Text the default editor for plain text and empty files
+cat > "/mnt/home/$NEW_USER/.config/mimeapps.list" <<'MIME_EOF'
+[Default Applications]
+text/plain=sublime_text.desktop
+application/x-zerosize=sublime_text.desktop
+MIME_EOF
+arch-chroot /mnt chown "$NEW_USER:$NEW_USER" "/home/$NEW_USER/.config/mimeapps.list"
