@@ -407,3 +407,7 @@ hl.window_rule({
 
 -- Toggle full opacity on the active window (view images/video without the frosted look)
 hl.bind(mainMod .. " + O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
+
+-- Targeted opacity for GTK apps that cannot draw their own transparency
+hl.window_rule({ name = "thunar-opacity", match = { class = "^(thunar|Thunar)$" }, opacity = "0.75 0.70" })
+hl.window_rule({ name = "mousepad-opacity", match = { class = "^org\\.xfce\\.mousepad$" }, opacity = "0.75 0.70" })
