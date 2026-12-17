@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Read-only keybind list for fuzzel. Re-reads hyprland.lua on every run, so new binds appear by themselves.
+# Name a bind with a trailing "-- desc: Name" on its hl.bind line.
+# For binds built in a loop, add a standalone line:  --# KEYS | Name
+# Assumes mainMod = "SUPER". Use --print to list in the terminal instead of fuzzel.
+set -u
+
+conf="${HYPR_LUA:-$HOME/.config/hypr/hyprland.lua}"
+re_note='^--# (.*) \| (.*)$'
+re_bind='^[[:space:]]*(local [A-Za-z_]+ = )?hl\.bind\((mainMod \.\. )?"([^"]*)"'
+re_desc='-- desc: (.*)$'
+
+# Display names for keys that look cryptic in the file. Add a line here for any new raw key name.
+pretty() {
+  local k="$1"
+  k="${k//XF86AudioRaiseVolume/Volume Up key}"
+  k="${k//XF86AudioLowerVolume/Volume Down key}"
+  k="${k//XF86AudioMicMute/Mic Mute key}"
+  k="${k//XF86AudioMute/Mute key}"
+  k="${k//XF86MonBrightnessUp/Brightness Up key}"
+  k="${k//XF86MonBrightnessDown/Brightness Down key}"
+  k="${k//XF86AudioNext/Next Track key}"
+  k="${k//XF86AudioPrev/Previous Track key}"
+  k="${k//XF86AudioPause/Pause key}"
+  k="${k//XF86AudioPlay/Play key}"
+  k="${k//mouse_down/Scroll Down}"
+  k="${k//mouse_up/Scroll Up}"
+  k="${k//mouse:272/Left-drag}"
+  k="${k//mouse:273/Right-drag}"
+  [[ $k == SUPER_L ]] && k="SUPER (tap)"
+  printf '%s' "$k"
+}
+
+list() {
+  local line key rest desc
+  while IFS= read -r line; do
+    if [[ $line =~ $re_note ]]; then
+      printf '%-28s %s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+    elif [[ $line =~ $re_bind ]]; then
+      key="${BASH_REMATCH[3]}"
+      [[ -n ${BASH_REMATCH[2]} ]] && key="SUPER$key"
+      rest="${line#"${BASH_REMATCH[0]}"}"
+      [[ $rest == " .."* ]] && continue
+      if [[ $line =~ $re_desc ]]; then
+        desc="${BASH_REMATCH[1]}"
+      else
+        desc="(no description) ${rest#, }"
+      fi
+      printf '%-28s %s\n' "$(pretty "$key")" "$desc"
+    fi
+  done < "$conf"
+}
+
+if [[ ${1:-} == --print ]]; then
+  list
+else
+  list | fuzzel --dmenu --width 64 --lines 18 --prompt 'Keybinds > ' --placeholder 'type to filter (read only)' > /dev/null
+fi
