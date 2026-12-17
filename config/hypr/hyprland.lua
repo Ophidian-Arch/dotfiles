@@ -410,3 +410,12 @@ hl.bind(mainMod .. " + O", hl.dsp.window.set_prop({ prop = "opaque", value = "to
 hl.window_rule({ name = "thunar-opacity", match = { class = "^(thunar|Thunar)$" }, opacity = "0.75 0.70" })
 hl.window_rule({ name = "mousepad-opacity", match = { class = "^org\\.xfce\\.mousepad$" }, opacity = "0.75 0.70" })
 hl.window_rule({ name = "sublime-opacity", match = { class = "^sublime_text$" }, opacity = "0.75 0.70" })
+
+-- Sublime Save/Open dialogs: GTK asks for a window taller than 1366x768, so keep them on screen
+hl.window_rule({
+    name   = "sublime-file-dialog",
+    match  = { class = "sublime_text", title = "Save File" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.7", "monitor_h * 0.7" },
+})
