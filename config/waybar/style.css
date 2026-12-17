@@ -63,6 +63,7 @@ window#waybar {
 #temperature,
 #backlight,
 #network,
+#bluetooth,
 #pulseaudio,
 #battery,
 #tray,
@@ -88,6 +89,7 @@ window#waybar {
 #temperature:hover,
 #backlight:hover,
 #network:hover,
+#bluetooth:hover,
 #pulseaudio:hover,
 #idle_inhibitor:hover,
 #language:hover {
@@ -130,7 +132,7 @@ window#waybar.empty #window {
 }
 
 #window, #clock, #cpu, #memory, #temperature, #backlight,
-#network, #pulseaudio, #idle_inhibitor, #language, #battery {
+#network, #bluetooth, #pulseaudio, #idle_inhibitor, #language, #battery {
     background-color: transparent;
 }
 

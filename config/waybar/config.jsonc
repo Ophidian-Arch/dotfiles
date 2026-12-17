@@ -22,12 +22,24 @@
         "pulseaudio",
         "pulseaudio#mic",
         "network",
+        "bluetooth",
         "backlight",
         "hyprland/language",
         "battery",
         "tray"
     ],
     // Modules configuration
+    "bluetooth": {
+        "format": "󰂯",
+        "format-on": "󰂯",
+        "format-off": "󰂲",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂱",
+        "tooltip-format": "Bluetooth: {status}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "~/.config/waybar/scripts/bluetooth-menu"
+    },
     "network": {
         "format": "{icon}",
         "format-wifi": "{icon}",

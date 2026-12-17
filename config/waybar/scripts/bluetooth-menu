@@ -1,0 +1,55 @@
+#!/bin/sh
+# Bluetooth menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Bluetooth "Bluetooth" "$1"; }
+tab=$(printf '\t')
+powered() { [ "$(bluetoothctl show | awk '/Powered:/{print $2}')" = "yes" ]; }
+scan() { pkill -f 'bluetoothctl --timeout 20 scan on' 2>/dev/null; setsid -f bluetoothctl --timeout 20 scan on >/dev/null 2>&1; }
+stopscan() { pkill -f 'bluetoothctl --timeout 20 scan on' 2>/dev/null; }
+last=""
+powered && scan
+while :; do
+  if ! powered; then
+    FZ_LINES=1
+    pick=$(printf '%s\n' "Turn Bluetooth on" | fz "Bluetooth is off  " "")
+    if [ "$pick" = "Turn Bluetooth on" ]; then rfkill unblock bluetooth; bluetoothctl power on >/dev/null; sleep 1; scan; last=""; continue; fi
+    exit 0
+  fi
+  devs=$(bluetoothctl devices | while read -r _ mac name; do
+    printf '%s' "$name" | grep -Eq '^([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}$' && continue
+    info=$(bluetoothctl info "$mac")
+    case "$info" in
+      *"Connected: yes"*) rank=1; m="󰂱" ;;
+      *"Paired: yes"*) rank=2; m="󰂯" ;;
+      *) rank=3; m="󰐕" ;;
+    esac
+    printf '%s\t%s %s\t%s\n' "$rank" "$m" "$name" "$mac"
+  done | sort -t"$tab" -k1,1n -k2)
+  items=$(printf '%s\n' "$devs" | cut -f2 | grep -v '^$')
+  count=$(printf '%s\n' "$items" | grep -c .)
+  FZ_LINES=$((count + 3)); [ "$FZ_LINES" -gt 12 ] && FZ_LINES=12
+  pick=$(printf '%s\n' "$items" "Refresh" "Turn Bluetooth off" "Advanced (Blueman)" | grep -v '^$' | fz "Bluetooth  " "$last")
+  last="$pick"
+  case "$pick" in
+    "") stopscan; exit 0 ;;
+    "Refresh") scan; sleep 3; last="" ;;
+    "Turn Bluetooth off") stopscan; bluetoothctl power off >/dev/null; exit 0 ;;
+    "Advanced (Blueman)") stopscan; setsid -f blueman-manager; exit 0 ;;
+    *)
+      mac=$(printf '%s\n' "$devs" | awk -F'\t' -v p="$pick" '$2==p{print $3; exit}')
+      stopscan
+      case "$pick" in
+        "󰂱"*) bluetoothctl disconnect "$mac" >/dev/null 2>&1 && note "Disconnected" || note "Could not disconnect" ;;
+        "󰐕"*)
+          note "Pairing with ${pick#󰐕 } ..."
+          if bluetoothctl --agent NoInputNoOutput pair "$mac" >/dev/null 2>&1 || bluetoothctl pair "$mac" >/dev/null 2>&1; then
+            bluetoothctl trust "$mac" >/dev/null 2>&1
+            bluetoothctl connect "$mac" >/dev/null 2>&1 && note "Connected" || note "Paired, but could not connect"
+          else
+            note "Pairing failed, try Advanced (Blueman)"
+          fi ;;
+        *) bluetoothctl connect "$mac" >/dev/null 2>&1 && note "Connected" || note "Could not connect" ;;
+      esac
+      exit 0 ;;
+  esac
+done
