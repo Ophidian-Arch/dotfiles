@@ -1,0 +1,14 @@
+#!/bin/sh
+# Battery and power profile menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+dev=$(upower -e | grep -m1 battery)
+pct=$(upower -i "$dev" | awk '/percentage/{print $2}')
+state=$(upower -i "$dev" | awk '/state:/{print $2}')
+cur=$(powerprofilesctl get)
+list=$(powerprofilesctl list | sed -n 's/^[* ] \([a-z-]*\):$/\1/p')
+items=$(printf '%s\n' "$list" | while read -r p; do
+  if [ "$p" = "$cur" ]; then printf '● %s\n' "$p"; else printf '  %s\n' "$p"; fi
+done)
+FZ_LINES=$(printf '%s\n' "$list" | wc -l)
+pick=$(printf '%s\n' "$items" | fz "Battery $pct $state  " "")
+[ -n "$pick" ] && powerprofilesctl set "$(printf '%s' "$pick" | sed 's/^[^a-z]*//')"

@@ -1,0 +1,51 @@
+#!/bin/sh
+# Wi-Fi menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Wi-Fi "Wi-Fi" "$1"; }
+pw_opt=""
+fuzzel --help 2>&1 | grep -q -- '--password' && pw_opt="--password"
+tab=$(printf '\t')
+last=""
+while :; do
+  if [ "$(nmcli radio wifi)" != "enabled" ]; then
+    FZ_LINES=1
+    pick=$(printf '%s\n' "Turn Wi-Fi on" | fz "Wi-Fi is off  " "")
+    if [ "$pick" = "Turn Wi-Fi on" ]; then nmcli radio wifi on; sleep 2; last=""; continue; fi
+    exit 0
+  fi
+  cur=$(nmcli -t -e no -f IN-USE,SSID device wifi list | awk -F: '$1=="*"{sub(/^\*:/,""); print; exit}')
+  nets=$(nmcli -t -e no -f SIGNAL,SECURITY,SSID device wifi list | awk -F: -v cur="$cur" '
+    { ssid=$3; for (i=4;i<=NF;i++) ssid=ssid ":" $i
+      if (ssid=="") next
+      sig=$1+0; sec=$2
+      lock=(sec==""||sec=="--")?" ":"󰌾"
+      g=(sig>=75)?"󰤨":(sig>=50)?"󰤥":(sig>=25)?"󰤢":"󰤟"
+      mark=(ssid==cur)?"●":" "
+      print sig "\t" mark " " g " " lock " " ssid "\t" ssid "\t" sec }' | sort -t"$tab" -k1,1nr | awk -F'\t' '!seen[$3]++ {print $2 "\t" $3 "\t" $4}')
+  items=$(printf '%s\n' "$nets" | cut -f1 | grep -v '^$')
+  count=$(printf '%s\n' "$items" | grep -c .)
+  FZ_LINES=$((count + 3)); [ "$FZ_LINES" -gt 12 ] && FZ_LINES=12
+  pick=$(printf '%s\n' "$items" "Rescan" "Turn Wi-Fi off" "Advanced (connection editor)" | grep -v '^$' | fz "Wi-Fi  ${cur:+$cur  }" "$last")
+  last="$pick"
+  case "$pick" in
+    "") exit 0 ;;
+    "Rescan") nmcli device wifi rescan >/dev/null 2>&1; sleep 3; last="" ;;
+    "Turn Wi-Fi off") nmcli radio wifi off; exit 0 ;;
+    "Advanced (connection editor)") setsid -f nm-connection-editor; exit 0 ;;
+    *)
+      row=$(printf '%s\n' "$nets" | awk -F'\t' -v p="$pick" '$1==p{print; exit}')
+      ssid=$(printf '%s' "$row" | cut -f2)
+      sec=$(printf '%s' "$row" | cut -f3)
+      [ "$ssid" = "$cur" ] && exit 0
+      if nmcli -t -e no -f NAME connection show | grep -Fxq "$ssid"; then
+        out=$(nmcli connection up id "$ssid" 2>&1) && note "Connected to $ssid" || note "Could not connect: $out"
+      elif [ -z "$sec" ] || [ "$sec" = "--" ]; then
+        out=$(nmcli device wifi connect "$ssid" 2>&1) && note "Connected to $ssid" || note "Could not connect: $out"
+      else
+        pw=$(printf '' | fuzzel --dmenu $pw_opt --lines 0 --prompt "Password for $ssid  ")
+        [ -z "$pw" ] && exit 0
+        out=$(nmcli device wifi connect "$ssid" password "$pw" 2>&1) && note "Connected to $ssid" || note "Could not connect: $out"
+      fi
+      exit 0 ;;
+  esac
+done

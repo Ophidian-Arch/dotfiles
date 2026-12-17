@@ -1,0 +1,26 @@
+#!/bin/sh
+# Microphone menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+FZ_LINES=6
+last=""
+while :; do
+  info=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
+  vol=$(printf '%s' "$info" | awk '{printf "%d%%", $2*100}')
+  case "$info" in *MUTED*) vol="$vol (muted)" ;; esac
+  choice=$(printf '%s\n' "Level up" "Level down" "Mute / unmute" "Input device" "Effects (EasyEffects)" "Advanced (pavucontrol)" | fz "Microphone $vol  " "$last")
+  last="$choice"
+  case "$choice" in
+    "Level up") wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+ ;;
+    "Level down") wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%- ;;
+    "Mute / unmute") wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; exit 0 ;;
+    "Input device")
+      srcs=$(pactl list sources | awk -F': ' '/^\tName:/{n=$2} /^\tDescription:/{if (n !~ /\.monitor$/) print $2 "\t" n}')
+      FZ_LINES=3
+      pick=$(printf '%s\n' "$srcs" | cut -f1 | fz "Input  " "")
+      [ -n "$pick" ] && pactl set-default-source "$(printf '%s\n' "$srcs" | awk -F'\t' -v p="$pick" '$1==p{print $2; exit}')"
+      exit 0 ;;
+    "Effects (EasyEffects)") setsid -f easyeffects; exit 0 ;;
+    "Advanced (pavucontrol)") setsid -f pavucontrol; exit 0 ;;
+    *) exit 0 ;;
+  esac
+done
