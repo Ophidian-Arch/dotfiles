@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# On-screen level bar using mako: changes volume/brightness, then shows ONE notification that replaces itself.
+# Usage: osd volume up|down|mute   osd mic mute   osd brightness up|down
+set -u
+
+idfile="${XDG_RUNTIME_DIR:-/tmp}/osd.id"
+
+show() {  # show TITLE VALUE ICON
+  local args=(-a osd -p -t 1500 -i "$3" -h "int:value:$2") id new
+  [[ -s $idfile ]] && { id=$(<"$idfile"); args+=(-r "$id"); }
+  new=$(notify-send "${args[@]}" "$1")
+  [[ -n $new ]] && printf '%s' "$new" > "$idfile"
+}
+
+case "${1:-}:${2:-}" in
+  volume:up)       wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+  volume:down)     wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+  volume:mute)     wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+  mic:mute)        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+  brightness:up)   brightnessctl -e4 -n2 set 5%+ > /dev/null ;;
+  brightness:down) brightnessctl -e4 -n2 set 5%- > /dev/null ;;
+  *) echo "usage: osd volume up|down|mute | mic mute | brightness up|down" >&2; exit 1 ;;
+esac
+
+case "$1" in
+  volume)
+    state=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+    v=$(awk '{printf "%d", $2*100+0.5}' <<< "$state")
+    if grep -q MUTED <<< "$state"; then
+      show "Volume muted" 0 audio-volume-muted
+    else
+      icon=audio-volume-high; (( v < 67 )) && icon=audio-volume-medium; (( v < 34 )) && icon=audio-volume-low
+      show "Volume ${v}%" "$v" "$icon"
+    fi ;;
+  mic)
+    if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+      show "Microphone muted" 0 microphone-sensitivity-muted
+    else
+      show "Microphone on" 100 microphone-sensitivity-high
+    fi ;;
+  brightness)
+    b=$(brightnessctl -m | cut -d, -f4 | tr -d '%')
+    show "Brightness ${b}%" "$b" display-brightness ;;
+esac
