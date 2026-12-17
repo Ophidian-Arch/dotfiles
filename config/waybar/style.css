@@ -64,6 +64,7 @@ window#waybar {
 #backlight,
 #network,
 #pulseaudio,
+#battery,
 #tray,
 #idle_inhibitor,
 #language {
@@ -143,3 +144,4 @@ window#waybar.empty #window {
 #clock {
     color: @accent;
 }
+
