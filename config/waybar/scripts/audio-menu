@@ -1,0 +1,25 @@
+#!/bin/sh
+# Speaker menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+FZ_LINES=5
+last=""
+while :; do
+  info=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+  vol=$(printf '%s' "$info" | awk '{printf "%d%%", $2*100}')
+  case "$info" in *MUTED*) vol="$vol (muted)" ;; esac
+  choice=$(printf '%s\n' "Volume up" "Volume down" "Mute / unmute" "Output device" "Advanced (pavucontrol)" | fz "Speaker $vol  " "$last")
+  last="$choice"
+  case "$choice" in
+    "Volume up") wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    "Volume down") wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    "Mute / unmute") wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; exit 0 ;;
+    "Output device")
+      sinks=$(pactl list sinks | awk -F': ' '/^\tName:/{n=$2} /^\tDescription:/{print $2 "\t" n}')
+      FZ_LINES=3
+      pick=$(printf '%s\n' "$sinks" | cut -f1 | fz "Output  " "")
+      [ -n "$pick" ] && pactl set-default-sink "$(printf '%s\n' "$sinks" | awk -F'\t' -v p="$pick" '$1==p{print $2; exit}')"
+      exit 0 ;;
+    "Advanced (pavucontrol)") setsid -f pavucontrol; exit 0 ;;
+    *) exit 0 ;;
+  esac
+done

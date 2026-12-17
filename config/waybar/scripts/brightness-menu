@@ -1,0 +1,17 @@
+#!/bin/sh
+# Brightness menu for Waybar, shown with fuzzel
+. "$(dirname "$0")/menu-lib.sh"
+FZ_LINES=4
+last=""
+while :; do
+  cur=$(brightnessctl -m | cut -d, -f4)
+  choice=$(printf '%s\n' "Brighter" "Dimmer" "Maximum" "Minimum" | fz "Brightness $cur  " "$last")
+  last="$choice"
+  case "$choice" in
+    "Brighter") brightnessctl set 10%+ >/dev/null ;;
+    "Dimmer") brightnessctl --min-value=1 set 10%- >/dev/null ;;
+    "Maximum") brightnessctl set 100% >/dev/null; exit 0 ;;
+    "Minimum") brightnessctl --min-value=1 set 1% >/dev/null; exit 0 ;;
+    *) exit 0 ;;
+  esac
+done

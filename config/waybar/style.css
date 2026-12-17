@@ -145,3 +145,12 @@ window#waybar.empty #window {
     color: @accent;
 }
 
+
+#battery.charging {
+    color: @accent;
+}
+
+#battery.warning,
+#battery.critical {
+    color: @warning;
+}

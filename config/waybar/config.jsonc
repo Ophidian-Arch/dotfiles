@@ -19,8 +19,8 @@
         "clock"
     ],
     "modules-right": [
-        "idle_inhibitor",
         "pulseaudio",
+        "pulseaudio#mic",
         "network",
         "backlight",
         "hyprland/language",
@@ -28,6 +28,28 @@
         "tray"
     ],
     // Modules configuration
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon}",
+        "format-charging": "{icon}",
+        "format-plugged": "{icon}",
+        "format-full": "{icon}",
+        "tooltip-format": "{capacity}%  {timeTo}",
+        "format-icons": {
+            "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+            "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+        }
+    },
+    "backlight": {
+        "format": "{icon}",
+        "format-icons": ["󰪟", "󰪡", "󰪣", "󰪥"],
+        "tooltip-format": "Brightness: {percent}%",
+        "min-brightness": 1,
+        "on-click": "~/.config/waybar/scripts/brightness-menu"
+    },
     // "sway/workspaces": {
     //     "disable-scroll": true,
     //     "all-outputs": true,
@@ -79,29 +101,8 @@
         "format": "{temperatureC}°C {icon}",
         "format-icons": ["󰉬", "", "󰉪"]
     },
-    "backlight": {
-        // "device": "acpi_video1",
-        "format": "{percent}% {icon}",
-        "format-icons": ["", "", "", "", "", "", "", "", ""],
-        "min-brightness": 1
-    },
     "hyprland/language": {
         "format": "{short}"
-    },
-    "battery": {
-        "states": {
-            // "good": 95,
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "{capacity}% {icon}",
-        "format-full": "{capacity}% {icon}",
-        "format-charging": "{capacity}% 󰃨",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "{time} {icon}",
-        // "format-good": "", // An empty format will hide the module
-        // "format-full": "",
-        "format-icons": ["", "", "", "", ""]
     },
     "power-profiles-daemon": {
       "format": "{icon}",
@@ -122,23 +123,23 @@
         "on-click": "nm-connection-editor"
     },
     "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
-        "format": "{volume}% {icon}   {format_source}",
-        "format-bluetooth": "{volume}% {icon}   {format_source}",
-        "format-bluetooth-muted": "󰅶 {icon}   {format_source}",
-        "format-muted": "󰅶   {format_source}",
-        "format-source": "{volume}% ",
-        "format-source-muted": "",
+        "format": "{icon}",
+        "format-muted": "󰝟",
+        "format-bluetooth": "{icon}",
+        "format-bluetooth-muted": "󰝟",
+        "tooltip-format": "{desc}: {volume}%",
+        "scroll-step": 5,
         "format-icons": {
-            "headphone": "",
-            "hands-free": "󰂑",
-            "headset": "󰂑",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
+            "default": ["󰕿", "󰖀", "󰕾"]
         },
-        "on-click": "pavucontrol",
-        "on-click-right": "easyeffects"
+        "on-click": "~/.config/waybar/scripts/audio-menu",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
+    "pulseaudio#mic": {
+        "format": "{format_source}",
+        "format-source": "󰍬",
+        "format-source-muted": "󰍭",
+        "tooltip-format": "Microphone: {source_volume}%",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+    }
 }
