@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keybinds
+Comment=Show all keyboard shortcuts (read only)
+Exec=sh -c "~/.config/hypr/scripts/keybinds-menu"
+Terminal=false
+Categories=Utility;
