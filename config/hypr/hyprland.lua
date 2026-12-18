@@ -450,3 +450,12 @@ hl.window_rule({
     center = true,
     size   = { "monitor_w * 0.7", "monitor_h * 0.7" },
 })
+
+-- btop: small floating centred window opened from the Waybar CPU/RAM/TEMP modules
+hl.window_rule({
+    name   = "float-btop",
+    match  = { class = "^btop-float$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.6", "monitor_h * 0.7" },
+})
