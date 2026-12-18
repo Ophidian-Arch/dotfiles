@@ -1,6 +1,7 @@
 #!/bin/sh
 # Wi-Fi menu for Waybar, shown with fuzzel
 . "$(dirname "$0")/menu-lib.sh"
+nmcli device wifi rescan >/dev/null 2>&1 &
 note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Wi-Fi "Wi-Fi" "$1"; }
 pw_opt=""
 fuzzel --help 2>&1 | grep -q -- '--password' && pw_opt="--password"
@@ -13,8 +14,8 @@ while :; do
     if [ "$pick" = "Turn Wi-Fi on" ]; then nmcli radio wifi on; sleep 2; last=""; continue; fi
     exit 0
   fi
-  cur=$(nmcli -t -e no -f IN-USE,SSID device wifi list | awk -F: '$1=="*"{sub(/^\*:/,""); print; exit}')
-  nets=$(nmcli -t -e no -f SIGNAL,SECURITY,SSID device wifi list | awk -F: -v cur="$cur" '
+  cur=$(nmcli -t -e no -f IN-USE,SSID device wifi list --rescan no | awk -F: '$1=="*"{sub(/^\*:/,""); print; exit}')
+  nets=$(nmcli -t -e no -f SIGNAL,SECURITY,SSID device wifi list --rescan no | awk -F: -v cur="$cur" '
     { ssid=$3; for (i=4;i<=NF;i++) ssid=ssid ":" $i
       if (ssid=="") next
       sig=$1+0; sec=$2
