@@ -76,11 +76,6 @@ window#waybar {
     color: @text;
 }
 
-/* Fixed width so two-digit CPU and memory don't resize the island */
-#cpu,
-#memory {
-    min-width: 60px;
-}
 
 /* Highlight modules on hover */
 #clock:hover,
@@ -160,5 +155,17 @@ window#waybar.empty #window {
 /* Keyboard layout label: bigger and bolder */
 #language {
     font-size: 16px;
+    font-weight: bold;
+}
+
+/* CPU and memory level bars: pink-red when high */
+#cpu.warning,
+#memory.warning {
+    color: @warning;
+}
+
+#cpu.critical,
+#memory.critical {
+    color: @warning;
     font-weight: bold;
 }
