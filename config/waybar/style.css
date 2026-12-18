@@ -156,3 +156,9 @@ window#waybar.empty #window {
 #battery.critical {
     color: @warning;
 }
+
+/* Keyboard layout label: bigger and bolder */
+#language {
+    font-size: 16px;
+    font-weight: bold;
+}

@@ -128,7 +128,8 @@
         "format-icons": ["󰉬", "", "󰉪"]
     },
     "hyprland/language": {
-        "format": "{short}"
+        "format": "{short}",
+        "on-click": "~/.config/waybar/scripts/layout-menu"
     },
     "power-profiles-daemon": {
       "format": "{icon}",

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Add a keyboard layout in the first free slot (max 4); dry run unless --apply
+. "$(dirname "$0")/menu-lib.sh"
+R=/usr/share/X11/xkb/rules/evdev.lst
+cur=$(hyprctl -j devices | awk '/"layout":/{gsub(/.*: "|",?$/,"");l=$0} /"variant":/{gsub(/.*: "|",?$/,"");v=$0} /"main": true/{print l; print v; exit}')
+lay=$(printf '%s\n' "$cur" | sed -n 1p)
+var=$(printf '%s\n' "$cur" | sed -n 2p)
+n=$(printf '%s\n' "$lay" | tr ',' '\n' | wc -l)
+[ "$n" -ge 4 ] && { notify-send "Layouts" "All 4 slots are in use"; exit 0; }
+code=$(sed -n '/^! layout/,/^! variant/p' "$R" | grep -E '^  ' | fz "Add layout  " "" | awk '{print $1}')
+[ -z "$code" ] && exit 0
+pick=$( { echo "(default)"; sed -n '/^! variant/,/^! option/p' "$R" | awk -v c="$code:" '$2==c'; } | fz "Variant  " "")
+[ -z "$pick" ] && exit 0
+v=$(printf '%s' "$pick" | awk '$1!="(default)"{print $1}')
+nl="$lay,$code"; nv="$var,$v"
+printf '%s' "$nl" | grep -qE '^ipa[A-Za-z0-9_,]*$' && printf '%s' "$nv" | grep -qE '^[A-Za-z0-9_,-]*$' || exit 1
+if [ "$1" != "--apply" ]; then printf 'layouts: %s\nvariants: %s\n' "$nl" "$nv"; exit 0; fi
+st=~/.local/state/hypr-keyboard/layouts
+ev() { hyprctl eval "hl.config({ input = { kb_layout = \"$1\", kb_variant = \"$2\" } })"; }
+ev "$nl" "$nv"
+if hyprctl switchxkblayout all "$n" 2>&1 | grep -q 'invalid arg'; then
+  ev "$lay" "$var"
+  hyprctl switchxkblayout all 0
+  notify-send "Layouts" "That layout could not be loaded; nothing was saved"
+  exit 1
+fi
+mkdir -p ~/.local/state/hypr-keyboard
+printf '%s\n%s\n' "$nl" "$nv" > "$st"

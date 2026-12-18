@@ -1,0 +1,26 @@
+#!/bin/sh
+# Keyboard layout menu for Waybar, shown with fuzzel
+state() {
+  hyprctl -j devices | awk '
+    /"layout":/ { gsub(/.*: "|",?$/, ""); l = $0 }
+    /"variant":/ { gsub(/.*: "|",?$/, ""); v = $0 }
+    /"active_layout_index"/ { gsub(/[^0-9]/, ""); i = $0 }
+    /"main": true/ {
+      n = split(l, L, ","); split(v, V, ",")
+      for (k = 1; k <= n; k++)
+        printf "%s%d: %s%s\n", (k-1 == i) ? "* " : "  ", k-1, L[k], (V[k] != "") ? " (" V[k] ")" : ""
+      exit
+    }'
+}
+menu() {
+  . "$(dirname "$0")/menu-lib.sh"
+  FZ_LINES=7
+  pick=$( { state; echo "+ Add layout"; echo "- Remove layout"; } | fz "Layout  " "")
+  case "$pick" in
+    "") exit 0 ;;
+    "+ Add"*) exec "$(dirname "$0")/layout-add" --apply ;;
+    "- Remove"*) exec "$(dirname "$0")/layout-remove" --apply ;;
+  esac
+  hyprctl switchxkblayout all "$(printf '%s' "$pick" | sed 's/^[* ]*//; s/:.*//')"
+}
+case "$1" in state) state ;; *) menu ;; esac

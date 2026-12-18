@@ -1,0 +1,21 @@
+#!/bin/sh
+# Remove a keyboard layout (never slot 0); dry run unless --apply
+. "$(dirname "$0")/menu-lib.sh"
+cur=$(hyprctl -j devices | awk '/"layout":/{gsub(/.*: "|",?$/,"");l=$0} /"variant":/{gsub(/.*: "|",?$/,"");v=$0} /"main": true/{print l; print v; exit}')
+lay=$(printf '%s\n' "$cur" | sed -n 1p)
+var=$(printf '%s\n' "$cur" | sed -n 2p)
+n=$(printf '%s\n' "$lay" | tr ',' '\n' | wc -l)
+[ "$n" -le 1 ] && { notify-send "Layouts" "Nothing to remove"; exit 0; }
+FZ_LINES=4
+pick=$("$(dirname "$0")/layout-menu" state | sed -n '2,$p' | sed 's/^[* ]*//' | fz "Remove layout  " "")
+[ -z "$pick" ] && exit 0
+s=${pick%%:*}
+case "$s" in [1-3]) ;; *) exit 1 ;; esac
+cut() { printf '%s' "$1" | awk -F, -v s="$s" '{c=0; o=""; for(i=1;i<=NF;i++) if(i-1!=s) o=(c++ ? o "," : "") $i; print o}'; }
+nl=$(cut "$lay"); nv=$(cut "$var")
+printf '%s' "$nl" | grep -qE '^ipa[A-Za-z0-9_,]*$' && printf '%s' "$nv" | grep -qE '^[A-Za-z0-9_,-]*$' || exit 1
+if [ "$1" != "--apply" ]; then printf 'layouts: %s\nvariants: %s\n' "$nl" "$nv"; exit 0; fi
+hyprctl switchxkblayout all 0
+hyprctl eval "hl.config({ input = { kb_layout = \"$nl\", kb_variant = \"$nv\" } })"
+mkdir -p ~/.local/state/hypr-keyboard
+printf '%s\n%s\n' "$nl" "$nv" > ~/.local/state/hypr-keyboard/layouts
