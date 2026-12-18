@@ -237,10 +237,23 @@ hl.config({
 ---- INPUT ----
 ---------------
 
+-- Keyboard layouts: per-machine list from ~/.local/state/hypr-keyboard/layouts
+-- (line 1 = layouts, line 2 = variants). Falls back to plain ipa on any problem.
+local kb_layout, kb_variant = "ipa", ""
+pcall(function()
+  local f = io.open(os.getenv("HOME") .. "/.local/state/hypr-keyboard/layouts", "r")
+  if not f then return end
+  local l, v = f:read("*l"), f:read("*l")
+  f:close()
+  if l and v and l:match("^ipa[%w_,]*$") and v:match("^[%w_,()]*$") then
+    kb_layout, kb_variant = l, v
+  end
+end)
+
 hl.config({
     input = {
-        kb_layout  = "ipa",
-        kb_variant = "",
+        kb_layout  = kb_layout,
+        kb_variant = kb_variant,
         kb_model   = "",
         kb_options = "",
         kb_rules   = "",
