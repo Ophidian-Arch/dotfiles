@@ -67,7 +67,6 @@ window#waybar {
 #pulseaudio,
 #battery,
 #tray,
-#idle_inhibitor,
 #language {
     background-color: @surface;
     padding: 4px 12px;
@@ -86,7 +85,6 @@ window#waybar {
 #network:hover,
 #bluetooth:hover,
 #pulseaudio:hover,
-#idle_inhibitor:hover,
 #language:hover {
     background-color: @surface_hi;
     color: @text;
@@ -127,7 +125,7 @@ window#waybar.empty #window {
 }
 
 #window, #clock, #cpu, #memory, #temperature, #backlight,
-#network, #bluetooth, #pulseaudio, #idle_inhibitor, #language, #battery {
+#network, #bluetooth, #pulseaudio, #language, #battery {
     background-color: transparent;
 }
 
