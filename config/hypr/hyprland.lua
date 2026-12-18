@@ -245,7 +245,7 @@ pcall(function()
   if not f then return end
   local l, v = f:read("*l"), f:read("*l")
   f:close()
-  if l and v and l:match("^ipa[%w_,]*$") and v:match("^[%w_,()]*$") then
+  if l and v and l:match("^ipa[%w_,]*$") and v:match("^[%w_,%-]*$") then
     kb_layout, kb_variant = l, v
   end
 end)
