@@ -102,7 +102,15 @@
     },
     "clock": {
         // "timezone": "America/New_York",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "tooltip-format": "<tt><big>{calendar}</big></tt>",
+        "calendar": {
+            "mode": "month",
+            "first-day-of-week": 1,
+            "format": {
+                "months": "<b>{}</b>",
+                "today": "<span color='#39ff14'><b><u>{}</u></b></span>"
+            }
+        },
         "format-alt": "{:%Y-%m-%d}"
     },
     "cpu": {

@@ -167,3 +167,15 @@ window#waybar.empty #window {
     color: @warning;
     font-weight: bold;
 }
+
+/* Tooltips (clock calendar etc.): match the islands */
+tooltip {
+    background-color: alpha(@bg, 0.92);
+    border: 1px solid alpha(@accent, 0.45);
+    border-radius: 6px;
+}
+
+tooltip label {
+    color: @text;
+    padding: 6px 10px;
+}
