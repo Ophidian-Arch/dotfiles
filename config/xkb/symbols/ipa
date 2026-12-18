@@ -1,0 +1,21 @@
+// US layout plus IPA symbols on AltGr (Right Alt)
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+    include "level3(ralt_switch)"
+    name[Group1] = "English (US, IPA on AltGr)";
+
+    key <AD05> { [ t, T, U03B8, U00F0 ] };           // t: theta, eth
+    key <AC02> { [ s, S, U0283, U0292 ] };           // s: esh, ezh
+    key <AB06> { [ n, N, U014B, NoSymbol ] };        // n: eng
+    key <AD03> { [ e, E, U0259, U025B ] };           // e: schwa, epsilon
+    key <AC01> { [ a, A, U00E6, U0251 ] };           // a: ae, open back a
+    key <AD08> { [ i, I, U026A, NoSymbol ] };        // i: small cap I
+    key <AD07> { [ u, U, U028A, U028C ] };           // u: upsilon, wedge
+    key <AD09> { [ o, O, U0254, U0252 ] };           // o: open o, turned a
+    key <AD04> { [ r, R, U0279, U025C ] };           // r: turned r, reversed epsilon
+    key <AC05> { [ g, G, U0261, NoSymbol ] };        // g: IPA g
+    key <AC10> { [ semicolon, colon, U02D0, NoSymbol ] };   // length mark
+    key <AC11> { [ apostrophe, quotedbl, U02C8, U02CC ] };  // primary, secondary stress
+    key <AB10> { [ slash, question, U0294, NoSymbol ] };    // glottal stop
+};

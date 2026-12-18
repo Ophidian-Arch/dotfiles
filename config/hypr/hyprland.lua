@@ -239,7 +239,7 @@ hl.config({
 
 hl.config({
     input = {
-        kb_layout  = "us",
+        kb_layout  = "ipa",
         kb_variant = "",
         kb_model   = "",
         kb_options = "",
