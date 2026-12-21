@@ -271,6 +271,8 @@ runuser -u $NEW_USER -- bash -c '
   ln -sf ~/dotfiles/config/gtk-4.0 ~/.config/gtk-4.0
   mkdir -p ~/.local/share/applications
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
+  mkdir -p ~/dotfiles/wallpapers
+  [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png
 '
 
 # Set dark theme for GTK apps (requires dbus in chroot)
