@@ -1,9 +1,15 @@
 # Hardware Test Matrix & Notes
 
-## Machine 1: The Acer (Legacy Test)
-- **CPU:** Intel (Integrated Graphics Only)
-- **Boot Mode:** Likely BIOS (but tests UEFI fallback)
-- **Notes:** Will not use NVIDIA drivers. Tests the basic Mesa/i915 setup.
+## Machine 1: The Acer (Main Physical Machine)
+- **CPU/GPU:** AMD Stoney, Radeon R5 (`radeonsi`), 2 cores
+- **Boot Mode:** UEFI
+- **Display:** 1366x768
+- **Notes:** Real 3D acceleration confirmed.
+- **TPM boot delay:** Boot waited about 90 s for a TPM device.
+  Fix: add `systemd.tpm2_wait=0` to `GRUB_CMDLINE_LINUX_DEFAULT`
+  in `/etc/default/grub`, then run
+  `sudo grub-mkconfig -o /boot/grub/grub.cfg` and reboot.
+  Boot time went from 2 min 7 s to about 42 s. Acer only.
 
 ## Machine 2: Alienware (GTX 1060)
 - **CPU:** Intel + NVIDIA GTX 1060 (Pascal)
