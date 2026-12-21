@@ -36,6 +36,14 @@ network-manager-applet
 nm-connection-editor
 noto-fonts
 noto-fonts-emoji
+noto-fonts-cjk
+fcitx5
+fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+fcitx5-mozc
+fcitx5-hangul
+fcitx5-unikey
 openssh
 otf-font-awesome
 papirus-icon-theme
