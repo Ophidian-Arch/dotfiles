@@ -10,6 +10,11 @@
   in `/etc/default/grub`, then run
   `sudo grub-mkconfig -o /boot/grub/grub.cfg` and reboot.
   Boot time went from 2 min 7 s to about 42 s. Acer only.
+- **Suspend:** Use the default `deep` (S3) mode: `systemctl suspend`
+  suspends and resumes cleanly, and the lock screen shows on resume.
+  A keyboard key wakes it; the touchpad (I2C, ELAN0501) does not.
+  `s2idle` fails: `amdgpu` returns error -22, the kernel aborts and wakes
+  at once, so do not select it. Acer only.
 
 ## Machine 2: Alienware (GTX 1060)
 - **CPU:** Intel + NVIDIA GTX 1060 (Pascal)
