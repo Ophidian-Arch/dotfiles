@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Waybar: number of windows in the scratchpad (special:magic).
+# Prints nothing when empty, so Waybar hides the module.
+hyprctl workspaces | awk '
+    /^workspace / { in_magic = ($0 ~ /\(special:magic\)/) }
+    in_magic && $1 == "windows:" && $2 > 0 { print $2 }
+'

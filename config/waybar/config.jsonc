@@ -8,13 +8,7 @@
     "margin-left": 2,
     "margin-right": 2,
     // Choose the order of the modules
-    "modules-left": [
-        "hyprland/workspaces",
-        "hyprland/submap",
-        "cpu",
-        "memory",
-        "temperature"
-    ],
+    "modules-left": ["hyprland/workspaces", "hyprland/submap", "cpu", "memory", "temperature"],
     "modules-center": [
         "clock"
     ],
@@ -25,9 +19,16 @@
         "modules": ["custom/tray-handle", "tray"]
     },
     "custom/tray-handle": { "format": "󰅁", "tooltip": false },
+    "custom/scratchpad": {
+        "exec": "~/.config/waybar/scripts/scratchpad-count",
+        "interval": 1,
+        "format": "󰌨<small> {}</small>",
+        "tooltip": false,
+        "on-click": "hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"magic\")'"
+    },
     "group/status": {
         "orientation": "inherit",
-        "modules": ["pulseaudio", "pulseaudio#mic", "network", "bluetooth",
+        "modules": ["custom/scratchpad", "pulseaudio", "pulseaudio#mic", "network", "bluetooth",
                     "backlight", "hyprland/language", "battery"]
     },
     // Modules configuration

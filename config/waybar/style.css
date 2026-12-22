@@ -199,3 +199,29 @@ tooltip label {
     color: @text;
     font-size: 16px;
 }
+
+/* Scratchpad counter: same spacing as CPU and RAM */
+#custom-scratchpad {
+    padding: 4px 12px;
+    margin: 0 4px;
+    color: @text;
+}
+
+
+/* Optical spacing: even out gaps between different glyph widths */
+#custom-scratchpad, #pulseaudio, #network, #bluetooth,
+#backlight, #language, #battery {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+#pulseaudio.mic {
+    padding-left: 10px;
+}
+#bluetooth {
+    padding-left: 11px;
+    padding-right: 7px;
+}
+#language {
+    padding-left: 10px;
+    padding-right: 6px;
+}
