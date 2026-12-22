@@ -100,11 +100,6 @@ window#waybar {
     color: @warning;
 }
 
-#temperature.critical {
-    background-color: @warning;
-    color: @text;
-}
-
 #tray {
     background-color: transparent;
 }
@@ -158,12 +153,14 @@ window#waybar.empty #window {
 
 /* CPU and memory level bars: pink-red when high */
 #cpu.warning,
-#memory.warning {
+#memory.warning,
+#temperature.warning {
     color: @warning;
 }
 
 #cpu.critical,
-#memory.critical {
+#memory.critical,
+#temperature.critical {
     color: @warning;
     font-weight: bold;
 }
