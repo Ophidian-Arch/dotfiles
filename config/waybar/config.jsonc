@@ -71,7 +71,7 @@
     },
     "backlight": {
         "format": "{icon}",
-        "format-icons": ["󰪟", "󰪡", "󰪣", "󰪥"],
+        "format-icons": ["󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣", "󰪤", "󰪥"],
         "tooltip-format": "Brightness: {percent}%",
         "min-brightness": 1,
         "on-click": "~/.config/waybar/scripts/brightness-menu"
@@ -115,14 +115,14 @@
     },
     "cpu": {
         "format": "CPU {icon}",
-        "format-icons": ["󰪟", "󰪡", "󰪣", "󰪥"],
+        "format-icons": ["󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣", "󰪤", "󰪥"],
         "tooltip-format": "CPU {usage}%\n{avg_frequency} GHz",
         "states": { "warning": 70, "critical": 90 },
         "on-click": "pkill -x btop || kitty --class btop-float -e btop"
     },
     "memory": {
         "format": "RAM {icon}",
-        "format-icons": ["󰪟", "󰪡", "󰪣", "󰪥"],
+        "format-icons": ["󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣", "󰪤", "󰪥"],
         "tooltip-format": "Memory {used:0.1f} / {total:0.1f} GiB ({percentage}%)",
         "states": { "warning": 70, "critical": 90 },
         "on-click": "pkill -x btop || kitty --class btop-float -e btop"
@@ -137,7 +137,7 @@
         "tooltip-format": "{temperatureC}°C",
         "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
         "input-filename": "temp1_input",
-        "format-icons": ["󰪟", "󰪡", "󰪣", "󰪥"],
+        "format-icons": ["󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣", "󰪤", "󰪥"],
         "on-click": "pkill -x btop || kitty --class btop-float -e btop"
     },
     "hyprland/language": {
