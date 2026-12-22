@@ -4,7 +4,7 @@
 @define-color text #d8dae5;
 @define-color muted #6c7086;
 @define-color accent #39ff14;
-@define-color warning #f7768e;
+@define-color warning #ff3131;
 
 * {
     font-family: "JetBrainsMono Nerd Font", sans-serif;
