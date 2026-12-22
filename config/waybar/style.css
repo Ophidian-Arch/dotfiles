@@ -35,7 +35,7 @@ window#waybar {
     margin: 3px 2px;
     color: @muted;
     background: transparent;
-    border-radius: 6px;
+    border-radius: 3px;
     transition: all 0.3s ease;
 }
 
@@ -71,7 +71,7 @@ window#waybar {
     background-color: @surface;
     padding: 4px 12px;
     margin: 0 4px;
-    border-radius: 6px;
+    border-radius: 3px;
     color: @text;
 }
 
@@ -115,7 +115,7 @@ window#waybar.empty #window {
 .modules-right {
     background-color: alpha(@bg, 0.50);
     border: 1px solid @surface_hi;
-    border-radius: 6px;
+    border-radius: 3px;
     padding: 0 6px;
 }
 
@@ -169,10 +169,33 @@ window#waybar.empty #window {
 tooltip {
     background-color: alpha(@bg, 0.92);
     border: 1px solid alpha(@accent, 0.45);
-    border-radius: 6px;
+    border-radius: 3px;
 }
 
 tooltip label {
     color: @text;
     padding: 6px 10px;
+}
+
+/* Right side: tray drawer and status as separate islands */
+.modules-right {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+#tray-drawer,
+#status {
+    background-color: alpha(@bg, 0.50);
+    border: 1px solid alpha(@accent, 0.45);
+    border-radius: 3px;
+    padding: 0 6px;
+}
+#tray-drawer {
+    margin-right: 0;
+    padding: 0 1px;
+}
+#custom-tray-handle {
+    padding: 4px 5px;
+    color: @text;
+    font-size: 16px;
 }

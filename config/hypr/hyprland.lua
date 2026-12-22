@@ -96,8 +96,8 @@ hl.env("VISUAL", "mousepad --disable-server")
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 20,
+        gaps_in  = 3,
+        gaps_out = { top = 6, right = 10, bottom = 10, left = 10 },
 
         border_size = 1,
 
@@ -116,7 +116,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 6,
+        rounding       = 3,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows

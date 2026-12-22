@@ -4,9 +4,9 @@
     // "position": "bottom", // Waybar position (top|bottom|left|right)
     // "width": 1280, // Waybar width
     "spacing": 4, // Gaps between modules (4px)
-    "margin-top": 8,
-    "margin-left": 12,
-    "margin-right": 12,
+    "margin-top": 6,
+    "margin-left": 2,
+    "margin-right": 2,
     // Choose the order of the modules
     "modules-left": [
         "hyprland/workspaces",
@@ -18,16 +18,18 @@
     "modules-center": [
         "clock"
     ],
-    "modules-right": [
-        "pulseaudio",
-        "pulseaudio#mic",
-        "network",
-        "bluetooth",
-        "backlight",
-        "hyprland/language",
-        "battery",
-        "tray"
-    ],
+    "modules-right": ["group/tray-drawer", "group/status"],
+    "group/tray-drawer": {
+        "orientation": "inherit",
+        "drawer": { "click-to-reveal": true, "transition-left-to-right": false },
+        "modules": ["custom/tray-handle", "tray"]
+    },
+    "custom/tray-handle": { "format": "󰅁", "tooltip": false },
+    "group/status": {
+        "orientation": "inherit",
+        "modules": ["pulseaudio", "pulseaudio#mic", "network", "bluetooth",
+                    "backlight", "hyprland/language", "battery"]
+    },
     // Modules configuration
     "bluetooth": {
         "format": "󰂯",
