@@ -1,4 +1,4 @@
-@define-color bg #0f0f14;
+@define-color bg #000000;
 @define-color surface #1c1c26;
 @define-color surface_hi #2a2a3a;
 @define-color text #d8dae5;
@@ -113,7 +113,7 @@ window#waybar.empty #window {
 .modules-left,
 .modules-center,
 .modules-right {
-    background-color: alpha(@surface, 0.60);
+    background-color: alpha(@bg, 0.50);
     border: 1px solid @surface_hi;
     border-radius: 6px;
     padding: 0 6px;

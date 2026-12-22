@@ -1,14 +1,16 @@
+font=Adwaita Sans 11
+padding=14
+text-alignment=center
+format=<b>%s</b>\n<span foreground="#a9abb8">%b</span>
 # Close notifications after 5 seconds (0 = never)
 default-timeout=5000
 
 # Look: matches the Waybar palette (style.css)
-font=JetBrainsMono Nerd Font 10
-background-color=#0f0f14e6
+background-color=#00000080
 text-color=#d8dae5
 border-color=#39ff14
 border-size=1
 border-radius=6
-padding=10
 margin=4,12,12,12
 width=300
 anchor=top-center

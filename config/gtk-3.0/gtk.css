@@ -1,0 +1,11 @@
+window, .background, headerbar, menubar, toolbar, statusbar,
+notebook, notebook header, stack, scrolledwindow, viewport, paned,
+.view, iconview, textview text, .sidebar, placessidebar list,
+menu, popover {
+  background-color: #000000;
+  background-image: none;
+}
+.view:selected, iconview:selected, row:selected,
+textview text selection {
+  background-color: #2a2a3a;
+}
