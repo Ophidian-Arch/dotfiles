@@ -43,7 +43,7 @@ while :; do
       elif [ -z "$sec" ] || [ "$sec" = "--" ]; then
         out=$(nmcli device wifi connect "$ssid" 2>&1) && note "Connected to $ssid" || note "Could not connect: $out"
       else
-        pw=$(printf '' | fuzzel --dmenu $pw_opt --lines 0 --prompt "Password for $ssid  ")
+        pw=$(printf '' | fuzzel --dmenu $pw_opt --lines 0 --width 40 --prompt "Password  " --placeholder "$ssid")
         [ -z "$pw" ] && exit 0
         out=$(nmcli device wifi connect "$ssid" password "$pw" 2>&1) && note "Connected to $ssid" || note "Could not connect: $out"
       fi
