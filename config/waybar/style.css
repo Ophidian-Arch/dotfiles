@@ -225,3 +225,9 @@ tooltip label {
     padding-left: 10px;
     padding-right: 6px;
 }
+
+/* Stats: same side padding as the right island */
+#cpu, #memory, #temperature {
+    padding-left: 8px;
+    padding-right: 8px;
+}
