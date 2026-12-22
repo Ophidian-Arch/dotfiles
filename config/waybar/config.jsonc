@@ -26,9 +26,10 @@
         "tooltip": false,
         "on-click": "hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"magic\")'"
     },
+    "custom/notifications": { "format": "󰂚", "tooltip": false, "on-click": "~/.config/waybar/scripts/notification-menu" },
     "group/status": {
         "orientation": "inherit",
-        "modules": ["custom/scratchpad", "pulseaudio", "pulseaudio#mic", "network", "bluetooth",
+        "modules": ["custom/scratchpad", "custom/notifications", "pulseaudio", "pulseaudio#mic", "network", "bluetooth",
                     "backlight", "hyprland/language", "battery"]
     },
     // Modules configuration

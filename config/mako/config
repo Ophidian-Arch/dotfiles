@@ -4,6 +4,7 @@ text-alignment=center
 format=<b>%s</b>\n<span foreground="#a9abb8">%b</span>
 # Close notifications after 5 seconds (0 = never)
 default-timeout=5000
+max-history=50
 
 # Look: matches the Waybar palette (style.css)
 background-color=#00000080
@@ -26,6 +27,7 @@ border-color=#f7768e
 default-timeout=0
 
 [app-name=osd]
+history=0
 padding=4,10,4,10
 icons=0
 format=%s
