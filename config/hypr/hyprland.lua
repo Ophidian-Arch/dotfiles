@@ -446,7 +446,7 @@ hl.window_rule({ name = "sublime-opacity", match = { class = "^sublime_text$" },
 -- Sublime Save/Open dialogs: GTK asks for a window taller than 1366x768, so keep them on screen
 hl.window_rule({
     name   = "sublime-file-dialog",
-    match  = { class = "sublime_text", title = "Save File" },
+    match  = { class = "sublime_text", title = "^(Open|Save) File$" },
     float  = true,
     center = true,
     size   = { "monitor_w * 0.7", "monitor_h * 0.7" },
