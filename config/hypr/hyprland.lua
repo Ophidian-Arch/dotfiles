@@ -67,7 +67,7 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("VISUAL", "subl --wait")
+hl.env("VISUAL", "mousepad --disable-server")
 
 
 -----------------------
