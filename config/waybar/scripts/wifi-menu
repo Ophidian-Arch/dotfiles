@@ -1,6 +1,7 @@
 #!/bin/sh
 # Wi-Fi menu for Waybar, shown with fuzzel
 . "$(dirname "$0")/menu-lib.sh"
+FZ_WIDTH=27
 nmcli device wifi rescan >/dev/null 2>&1 &
 note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Wi-Fi "Wi-Fi" "$1"; }
 pw_opt=""
@@ -26,13 +27,13 @@ while :; do
   items=$(printf '%s\n' "$nets" | cut -f1 | grep -v '^$')
   count=$(printf '%s\n' "$items" | grep -c .)
   FZ_LINES=$((count + 3)); [ "$FZ_LINES" -gt 12 ] && FZ_LINES=12
-  pick=$(printf '%s\n' "$items" "Rescan" "Turn Wi-Fi off" "Advanced (connection editor)" | grep -v '^$' | fz "Wi-Fi  ${cur:+$cur  }" "$last")
+  pick=$(printf '%s\n' "$items" "Rescan" "Turn Wi-Fi off" "Advanced settings" | grep -v '^$' | fz "Wi-Fi  ${cur:+$cur  }" "$last")
   last="$pick"
   case "$pick" in
     "") exit 0 ;;
     "Rescan") nmcli device wifi rescan >/dev/null 2>&1; sleep 3; last="" ;;
     "Turn Wi-Fi off") nmcli radio wifi off; exit 0 ;;
-    "Advanced (connection editor)") setsid -f nm-connection-editor; exit 0 ;;
+    "Advanced settings") setsid -f nm-connection-editor; exit 0 ;;
     *)
       row=$(printf '%s\n' "$nets" | awk -F'\t' -v p="$pick" '$1==p{print; exit}')
       ssid=$(printf '%s' "$row" | cut -f2)
