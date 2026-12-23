@@ -1,7 +1,6 @@
 #!/bin/sh
 # Wi-Fi menu for Waybar, shown with fuzzel
 . "$(dirname "$0")/menu-lib.sh"
-FZ_WIDTH=27
 nmcli device wifi rescan >/dev/null 2>&1 &
 note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Wi-Fi "Wi-Fi" "$1"; }
 pw_opt=""

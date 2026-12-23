@@ -8,4 +8,4 @@ items=$(makoctl history -j | jq -r '.[]
 n=$(printf '%s\n' "$items" | wc -l)
 [ "$n" -gt 10 ] && n=10
 printf '%s\n' "$items" |
-  fuzzel --dmenu --prompt "Notifications  " --lines "$n" --width 70 > /dev/null
+  fuzzel --dmenu --prompt "Notifications  " --lines "$n" > /dev/null

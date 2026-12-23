@@ -10,7 +10,7 @@ items=$(printf '%s\n' "$list" | while read -r p; do
   if [ "$p" = "$cur" ]; then printf '● %s\n' "$p"; else printf '  %s\n' "$p"; fi
 done)
 FZ_LINES=$(($(printf '%s\n' "$list" | wc -l) + 1))
-pick=$(printf '%s\n  suspend\n' "$items" | fz "Battery $pct $state  " "")
+pick=$(printf '%s\n  suspend\n' "$items" | fz "Battery $pct  " "")
 case "$pick" in
   "") ;;
   *suspend) exec "$(dirname "$0")/suspend-menu" ;;

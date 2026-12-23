@@ -1,7 +1,7 @@
 #!/bin/bash
 # Always copy the screenshot; save a file only if chosen in Satty.
 
-CHOICE=$(printf 'Region\nWindow\nFull Screen' | fuzzel --dmenu --prompt "Screenshot: ")
+CHOICE=$(printf 'Region\nWindow\nFull Screen' | fuzzel --dmenu --prompt "Screenshot: " --lines 3)
 mkdir -p ~/Pictures
 FILE_NAME=~/Pictures/screenshot_$(date +%Y%m%d_%H%M%S).png
 sleep 0.2  # let the screen repaint after the menu closes
