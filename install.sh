@@ -182,6 +182,8 @@ if [[ $TIER == full ]]; then
     sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /etc/pacman.conf
 fi
 
+[[ $IS_VM == yes ]] && GPU_PKGS+=" qemu-guest-agent spice-vdagent"
+
 # Full tier: 32-bit graphics drivers for Steam
 if [[ $TIER == full ]]; then
     LIB32="lib32-mesa"
