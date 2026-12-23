@@ -11,7 +11,7 @@ background-color=#00000080
 text-color=#d8dae5
 border-color=#39ff14
 border-size=1
-border-radius=6
+border-radius=3
 margin=4,12,12,12
 width=300
 anchor=top-center
@@ -23,7 +23,7 @@ progress-color=source #39ff1466
 border-color=#6c7086
 
 [urgency=critical]
-border-color=#f7768e
+border-color=#ff3131
 default-timeout=0
 
 [app-name=osd]
