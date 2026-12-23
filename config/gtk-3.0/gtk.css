@@ -9,3 +9,9 @@ menu, popover {
 textview text selection {
   background-color: #2a2a3a;
 }
+rubberband, .rubberband,
+.view.rubberband, iconview.rubberband,
+treeview.view rubberband {
+  background-color: rgba(57, 255, 20, 0.15);
+  border: 1px solid #39ff14;
+}
