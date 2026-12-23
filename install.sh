@@ -204,6 +204,8 @@ sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 # Enable NetworkManager
 systemctl enable NetworkManager bluetooth udisks2 fstrim.timer power-profiles-daemon greetd
 systemctl --global enable waybar.service
+systemctl enable ufw
+sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
 CHROOT_EOF
 
 # Set passwords from the host (hash arrives via stdin; never in a heredoc or on a command line)

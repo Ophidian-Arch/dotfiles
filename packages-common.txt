@@ -71,3 +71,4 @@ wl-clipboard
 xdg-desktop-portal-hyprland
 zram-generator
 mousepad
+ufw
