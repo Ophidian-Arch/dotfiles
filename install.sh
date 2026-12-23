@@ -91,6 +91,14 @@ else
     IS_VM="no"
 fi
 
+# Select package tier
+read -r -p "Package tier, standard or full [standard]: " TIER
+TIER=${TIER:-standard}
+if [[ "$TIER" != "standard" && "$TIER" != "full" ]]; then
+    echo "Unknown tier: $TIER"
+    exit 1
+fi
+
 # 4. Select Target Disk
 echo "--- Available Disks ---"
 lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
@@ -170,7 +178,7 @@ echo "Installing base system and packages (this will take a few minutes)..."
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # Install base, kernel, firmware, hardware packages, and common packages from the list
-pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt")
+pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt")
 
 # 8. Generate fstab and configure the system inside chroot
 echo "Generating fstab..."
