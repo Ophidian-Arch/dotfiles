@@ -74,7 +74,7 @@ elif grep -qiE "\bnvidia\b" <<< "$GPU_INFO"; then
     GPU_PKGS="nvidia nvidia-utils nvidia-prime mesa vulkan-intel"
 elif grep -qiE "\b(amd|ati)\b" <<< "$GPU_INFO"; then
     echo "Detected GPU: AMD"
-    GPU_PKGS="mesa vulkan-radeon libva-mesa-driver"
+    GPU_PKGS="mesa vulkan-radeon"
 elif grep -qiE "\bintel\b" <<< "$GPU_INFO"; then
     echo "Detected GPU: Intel"
     GPU_PKGS="mesa vulkan-intel intel-media-driver"
@@ -177,8 +177,28 @@ echo "Installing base system and packages (this will take a few minutes)..."
 # Find the directory where this script is located
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
+# Full tier: enable multilib on the live ISO so pacstrap can find Steam
+if [[ $TIER == full ]]; then
+    sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /etc/pacman.conf
+fi
+
+# Full tier: 32-bit graphics drivers for Steam
+if [[ $TIER == full ]]; then
+    LIB32="lib32-mesa"
+    [[ $GPU_PKGS == *vulkan-radeon* ]] && LIB32+=" lib32-vulkan-radeon"
+    [[ $GPU_PKGS == *vulkan-intel* ]] && LIB32+=" lib32-vulkan-intel"
+    [[ $GPU_PKGS == *nvidia* ]] && LIB32+=" lib32-nvidia-utils"
+    [[ $LIB32 == lib32-mesa ]] && LIB32+=" lib32-vulkan-swrast"
+    GPU_PKGS+=" $LIB32"
+fi
+
 # Install base, kernel, firmware, hardware packages, and common packages from the list
 pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt")
+
+# Full tier: keep multilib enabled on the installed system
+if [[ $TIER == full ]]; then
+    sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /mnt/etc/pacman.conf
+fi
 
 # 8. Generate fstab and configure the system inside chroot
 echo "Generating fstab..."
