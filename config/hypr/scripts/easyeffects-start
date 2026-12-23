@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Start EasyEffects once a tray host exists, or after about 60 s anyway.
+for _ in {1..120}; do
+  busctl --user get-property org.kde.StatusNotifierWatcher \
+    /StatusNotifierWatcher org.kde.StatusNotifierWatcher \
+    IsStatusNotifierHostRegistered 2>/dev/null | grep -q true && break
+  sleep 0.5
+done
+exec easyeffects --hide-window

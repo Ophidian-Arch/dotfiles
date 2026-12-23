@@ -50,7 +50,7 @@ local browser     = "firefox"
 -- end)
 hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprpaper")
-  hl.exec_cmd("easyeffects --hide-window")
+  hl.exec_cmd("~/.config/hypr/scripts/easyeffects-start")
   hl.exec_cmd("FCITX_NO_PREEDIT_APPS=^sublime_text$ fcitx5 -d")
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type text --watch cliphist -max-items 200 store'")
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type image --watch cliphist -max-items 200 store'")
