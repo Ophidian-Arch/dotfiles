@@ -13,6 +13,6 @@ FZ_LINES=$(($(printf '%s\n' "$list" | wc -l) + 1))
 pick=$(printf '%s\n  suspend\n' "$items" | fz "Battery $pct $state  " "")
 case "$pick" in
   "") ;;
-  *suspend) systemctl suspend ;;
+  *suspend) exec "$(dirname "$0")/suspend-menu" ;;
   *) powerprofilesctl set "$(printf '%s' "$pick" | sed 's/^[^a-z]*//')" ;;
 esac

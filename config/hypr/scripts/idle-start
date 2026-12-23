@@ -1,0 +1,16 @@
+#!/bin/sh
+# Build hypridle config (tracked base + optional auto-suspend), then (re)start hypridle
+base="$HOME/.config/hypr/hypridle.conf"
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-idle"
+conf="$dir/hypridle.conf"
+mkdir -p "$dir"
+min=$(cat "$dir/suspend-minutes" 2>/dev/null)
+cp "$base" "$conf"
+case "$min" in
+  ''|*[!0-9]*) ;;  # missing or not a number = never
+  *) if [ "$min" -ge 5 ]; then
+       printf '\nlistener {\n    timeout = %s\n    on-timeout = systemctl suspend\n}\n' "$((min * 60))" >> "$conf"
+     fi ;;
+esac
+pkill -x hypridle && sleep 1
+exec hypridle -c "$conf"

@@ -55,7 +55,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type text --watch cliphist -max-items 200 store'")
   hl.exec_cmd("sh -c 'sleep 1; wl-paste --type image --watch cliphist -max-items 200 store'")
   hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
-  hl.exec_cmd("hypridle")
+  hl.exec_cmd("~/.config/hypr/scripts/idle-start")
 end)
 
 

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Suspend now, or choose the idle auto-suspend time (fuzzel)
+. "$(dirname "$0")/menu-lib.sh"
+f="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-idle/suspend-minutes"
+cur=$(cat "$f" 2>/dev/null)
+now=$(printf '\U000F0904'); off=$(printf '\U000F073A'); clock=$(printf '\U000F051B')
+item() { # minutes icon label
+  mark=''; [ "${cur:-0}" = "$1" ] && mark='  ●'
+  printf '%s  %s%s\n' "$2" "$3" "$mark"
+}
+pick=$({ printf '%s  Suspend now\n' "$now"; item 0 "$off" Never
+  for m in 5 10 15 30 60; do item "$m" "$clock" "$m min"; done
+  } | fuzzel --dmenu --prompt='' --placeholder='Suspend…' --width=24 --lines=7)
+case "$pick" in
+  *'Suspend now'*) systemctl suspend; exit ;;
+  *Never*) min=0 ;;
+  *' min'*) min=$(printf '%s' "$pick" | tr -cd '0-9') ;;
+  *) exit ;;
+esac
+mkdir -p "$(dirname "$f")"
+echo "$min" > "$f"
+hyprctl dispatch 'hl.dsp.exec_cmd("~/.config/hypr/scripts/idle-start")'
