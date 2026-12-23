@@ -72,3 +72,9 @@ xdg-desktop-portal-hyprland
 zram-generator
 mousepad
 ufw
+evtest
+helix
+imagemagick
+micro
+unzip
+fcitx5-bamboo
