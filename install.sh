@@ -203,6 +203,7 @@ sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 
 # Enable NetworkManager
 systemctl enable NetworkManager bluetooth udisks2 fstrim.timer power-profiles-daemon greetd
+systemctl --global enable waybar.service
 CHROOT_EOF
 
 # Set passwords from the host (hash arrives via stdin; never in a heredoc or on a command line)
@@ -262,14 +263,15 @@ cp /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml &&
 # User-level symlinks
 runuser -u $NEW_USER -- bash -c '
   mkdir -p ~/.config
-  ln -sf ~/dotfiles/config/hypr ~/.config/hypr
-  ln -sf ~/dotfiles/config/waybar ~/.config/waybar
-  ln -sf ~/dotfiles/config/mako ~/.config/mako
-  ln -sf ~/dotfiles/config/fuzzel ~/.config/fuzzel
-  ln -sf ~/dotfiles/config/kitty ~/.config/kitty
-  ln -sf ~/dotfiles/config/gtk-3.0 ~/.config/gtk-3.0
-  ln -sf ~/dotfiles/config/gtk-4.0 ~/.config/gtk-4.0
+  ln -sfn ~/dotfiles/config/hypr ~/.config/hypr
+  ln -sfn ~/dotfiles/config/waybar ~/.config/waybar
+  ln -sfn ~/dotfiles/config/mako ~/.config/mako
+  ln -sfn ~/dotfiles/config/fuzzel ~/.config/fuzzel
+  ln -sfn ~/dotfiles/config/kitty ~/.config/kitty
+  ln -sfn ~/dotfiles/config/gtk-3.0 ~/.config/gtk-3.0
+  ln -sfn ~/dotfiles/config/gtk-4.0 ~/.config/gtk-4.0
   ln -sfn ~/dotfiles/config/qt6ct ~/.config/qt6ct
+  ln -sfn ~/dotfiles/config/xkb ~/.config/xkb
   mkdir -p ~/.local/share/applications
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
   mkdir -p ~/dotfiles/wallpapers
