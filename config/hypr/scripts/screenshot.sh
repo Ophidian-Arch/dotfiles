@@ -1,34 +1,28 @@
 #!/bin/bash
+# Always copy the screenshot; save a file only if chosen in Satty.
 
-# Options for the fuzzel menu
-OPTIONS="Region\nWindow\nFull Screen"
-
-# Show the menu and store the choice
-CHOICE=$(echo -e "$OPTIONS" | fuzzel --dmenu --prompt "Screenshot: ")
-
-# Ensure a Pictures folder exists
+CHOICE=$(printf 'Region\nWindow\nFull Screen' | fuzzel --dmenu --prompt "Screenshot: ")
 mkdir -p ~/Pictures
 FILE_NAME=~/Pictures/screenshot_$(date +%Y%m%d_%H%M%S).png
+sleep 0.2  # let the screen repaint after the menu closes
 
-# Give the VM a tiny moment to repaint after the menu closes
-sleep 0.2
+shoot() {  # arguments are passed to grim
+    local tmp
+    tmp=$(mktemp --suffix=.png) || return 1
+    if grim "$@" "$tmp"; then
+        wl-copy --type image/png < "$tmp"
+        GSK_RENDERER=gl satty --copy-command wl-copy -f "$tmp" -o "$FILE_NAME"
+    fi
+    rm -f "$tmp"
+}
 
 case $CHOICE in
     "Region")
-        if grim -g "$(slurp)" - | GSK_RENDERER=gl satty --copy-command wl-copy --save-after-copy -f - -o "$FILE_NAME"; then
-            exit 0
-        fi
-        ;;
+        GEOM=$(slurp) && shoot -g "$GEOM" ;;
     "Window")
-        # Get the exact coordinates and size of the active window using jq
         GEOM=$(hyprctl activewindow -j | jq -r 'if .at then "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])" else "none" end')
-        if [ "$GEOM" != "none" ]; then
-            grim -g "$GEOM" - | GSK_RENDERER=gl satty --copy-command wl-copy --save-after-copy -f - -o "$FILE_NAME"
-        else
-            notify-send "Screenshot Error" "No active window found." 
-        fi
-        ;;
+        if [ "$GEOM" != "none" ]; then shoot -g "$GEOM"
+        else notify-send "Screenshot Error" "No active window found."; fi ;;
     "Full Screen")
-        grim - | GSK_RENDERER=gl satty --copy-command wl-copy --save-after-copy -f - -o "$FILE_NAME"
-        ;;
+        shoot ;;
 esac
