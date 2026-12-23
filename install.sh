@@ -200,6 +200,21 @@ if [[ $TIER == full ]]; then
     sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /mnt/etc/pacman.conf
 fi
 
+# Full tier: ArtCraft launcher (pinned version, checksum verified)
+if [[ $TIER == full ]]; then
+    AC_VER="0.21.1"
+    AC_SUM="36efb7823ae6c45c9dfc897369de69bb204a3b120124e2036b431fa2509ec25e"
+    AC_PKG="artcraft-launcher-$AC_VER-linux-x86_64.pkg.tar.zst"
+    AC_URL="https://github.com/storytold/craft-launcher/releases/download/v$AC_VER/$AC_PKG"
+    if curl -fL -o "/tmp/$AC_PKG" "$AC_URL" &&
+        echo "$AC_SUM  /tmp/$AC_PKG" | sha256sum -c &&
+        pacstrap -U /mnt "/tmp/$AC_PKG"; then
+        echo "ArtCraft launcher installed."
+    else
+        echo "WARNING: ArtCraft launcher was NOT installed. Continuing."
+    fi
+fi
+
 # 8. Generate fstab and configure the system inside chroot
 echo "Generating fstab..."
 genfstab -U /mnt >> /mnt/etc/fstab
