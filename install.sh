@@ -256,6 +256,13 @@ CHROOT_EOF
 # Set passwords from the host (hash arrives via stdin; never in a heredoc or on a command line)
 printf 'root:%s\n%s:%s\n' "$PASS_HASH" "$NEW_USER" "$PASS_HASH" | arch-chroot /mnt chpasswd -e
 
+# Hardware hook: match on the ISO side, stage the script for the chroot
+HW_SCRIPT=$(bash "$SCRIPT_DIR/hardware/match.sh")
+if [[ -n "$HW_SCRIPT" ]]; then
+    echo "Hardware script for this machine: $HW_SCRIPT"
+    install -m 755 "$SCRIPT_DIR/hardware/$HW_SCRIPT" /mnt/root/hw-hook.sh
+fi
+
 # 9. Install and Configure Bootloader (GRUB + grub-btrfs)
 echo "Installing bootloader and configuring GRUB..."
 arch-chroot /mnt /bin/bash <<CHROOT_EOF
@@ -272,6 +279,11 @@ fi
 if [[ "$GPU_PKGS" == *"nvidia"* ]]; then
     echo "Applying NVIDIA Wayland kernel parameters..."
     sed -i 's/GRUB_CMDLINE_LINUX_DEFAULT="/GRUB_CMDLINE_LINUX_DEFAULT="nvidia_drm.modeset=1 /' /etc/default/grub
+fi
+# Hardware hook: run the staged script, stop the install if it fails
+if [[ -f /root/hw-hook.sh ]]; then
+    bash /root/hw-hook.sh || { echo "ERROR: hardware hook failed, stopping."; exit 1; }
+    rm /root/hw-hook.sh
 fi
 grub-mkconfig -o /boot/grub/grub.cfg
 
