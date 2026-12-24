@@ -99,6 +99,14 @@ if [[ "$TIER" != "standard" && "$TIER" != "full" ]]; then
     exit 1
 fi
 
+# Optional disk encryption (off by default)
+read -r -p "Encrypt the disk with LUKS? [y/N]: " LUKS
+case "${LUKS,,}" in
+    y|yes) LUKS="yes" ;;
+    ""|n|no) LUKS="no" ;;
+    *) echo "ERROR: answer y or n."; exit 1 ;;
+esac
+
 # 4. Select Target Disk
 echo "--- Available Disks ---"
 lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
@@ -122,6 +130,7 @@ fi
 pacman -Sy --noconfirm dosfstools btrfs-progs arch-install-scripts
 
 if mountpoint -q /mnt; then pkill gpg-agent 2>/dev/null || true; umount -R /mnt 2>/dev/null || true; fi
+[[ -e /dev/mapper/cryptroot ]] && cryptsetup close cryptroot
 echo "Wiping $TARGET_DISK..."
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
     echo "Creating GPT partition table (UEFI)..."
@@ -148,23 +157,33 @@ else
     PART_PREFIX="${TARGET_DISK}"
 fi
 
+# Encrypt root if requested; ROOT_DEV is what gets formatted and mounted
+ROOT_PART="${PART_PREFIX}2"
+ROOT_DEV="$ROOT_PART"
+if [[ "$LUKS" == "yes" ]]; then
+    echo "Setting up LUKS on $ROOT_PART..."
+    cryptsetup luksFormat "$ROOT_PART"
+    cryptsetup open "$ROOT_PART" cryptroot
+    ROOT_DEV="/dev/mapper/cryptroot"
+fi
+
 echo "Formatting partitions..."
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
     mkfs.fat -F 32 "${PART_PREFIX}1"
 fi
-mkfs.btrfs -f "${PART_PREFIX}2"
+mkfs.btrfs -f "$ROOT_DEV"
 
 # 6. Create Btrfs Subvolumes and Mount
 echo "Creating Btrfs subvolumes..."
-mount "${PART_PREFIX}2" /mnt
+mount "$ROOT_DEV" /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
 umount /mnt
 
 echo "Mounting system..."
-mount -o noatime,compress=zstd,subvol=@ "${PART_PREFIX}2" /mnt
+mount -o noatime,compress=zstd,subvol=@ "$ROOT_DEV" /mnt
 mkdir -p /mnt/home
-mount -o noatime,compress=zstd,subvol=@home "${PART_PREFIX}2" /mnt/home
+mount -o noatime,compress=zstd,subvol=@home "$ROOT_DEV" /mnt/home
 
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
     echo "Mounting EFI partition..."
@@ -195,7 +214,7 @@ if [[ $TIER == full ]]; then
 fi
 
 # Install base, kernel, firmware, hardware packages, and common packages from the list
-pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt")
+pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt")
 
 # Full tier: keep multilib enabled on the installed system
 if [[ $TIER == full ]]; then
@@ -256,6 +275,14 @@ CHROOT_EOF
 # Set passwords from the host (hash arrives via stdin; never in a heredoc or on a command line)
 printf 'root:%s\n%s:%s\n' "$PASS_HASH" "$NEW_USER" "$PASS_HASH" | arch-chroot /mnt chpasswd -e
 
+# LUKS: teach the initramfs to unlock root, then rebuild it
+if [[ "$LUKS" == "yes" ]]; then
+    [[ -f /mnt/etc/vconsole.conf ]] || echo "KEYMAP=us" > /mnt/etc/vconsole.conf
+    sed -i -E '/^HOOKS=/{s/ keyboard / /; s/ autodetect / keyboard autodetect /; s/ filesystems / sd-encrypt filesystems /}' /mnt/etc/mkinitcpio.conf
+    grep -q '^HOOKS=.* sd-encrypt filesystems ' /mnt/etc/mkinitcpio.conf
+    arch-chroot /mnt mkinitcpio -P
+fi
+
 # Hardware hook: match on the ISO side, stage the script for the chroot
 HW_SCRIPT=$(bash "$SCRIPT_DIR/hardware/match.sh")
 if [[ -n "$HW_SCRIPT" ]]; then
@@ -263,9 +290,20 @@ if [[ -n "$HW_SCRIPT" ]]; then
     install -m 755 "$SCRIPT_DIR/hardware/$HW_SCRIPT" /mnt/root/hw-hook.sh
 fi
 
+# LUKS: GRUB settings, needed before grub-install runs
+if [[ "$LUKS" == "yes" ]]; then
+    arch-chroot /mnt pacman -S --noconfirm grub
+    LUKS_UUID=$(blkid -s UUID -o value "$ROOT_PART")
+    sed -i 's/^#GRUB_ENABLE_CRYPTODISK=y/GRUB_ENABLE_CRYPTODISK=y/' /mnt/etc/default/grub
+    sed -i "s/^GRUB_CMDLINE_LINUX=\"/&rd.luks.name=$LUKS_UUID=cryptroot /" /mnt/etc/default/grub
+    grep -q '^GRUB_ENABLE_CRYPTODISK=y' /mnt/etc/default/grub
+    grep -q "^GRUB_CMDLINE_LINUX=\"rd.luks.name=$LUKS_UUID=cryptroot " /mnt/etc/default/grub
+fi
+
 # 9. Install and Configure Bootloader (GRUB + grub-btrfs)
 echo "Installing bootloader and configuring GRUB..."
 arch-chroot /mnt /bin/bash <<CHROOT_EOF
+set -e
 pacman -S --noconfirm grub grub-btrfs
 
 if [[ "$BOOT_MODE" == "UEFI" ]]; then
