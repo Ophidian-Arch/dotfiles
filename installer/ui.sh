@@ -36,3 +36,27 @@ ask() {
         note="Not valid, try again."
     done
 }
+
+pass_box() {
+    gum input --password --no-show-help --header "$1" \
+        --padding "0 $(( ($(tput cols) - 30) / 2 ))" --width 30 \
+        --cursor.foreground "$ACCENT" --header.foreground "$TEXT"
+}
+
+ask_pass() {
+    local p1 p2 note=""
+    while true; do
+        header >&2
+        centred --foreground "#ff3131" --margin "0 0 1 0" "$note" >&2
+        p1=$(pass_box "Password (also for root)") || return 1
+        p2=$(pass_box "Confirm password") || return 1
+        if [[ -z $p1 ]]; then note="Password cannot be empty."
+        elif [[ $p1 != "$p2" ]]; then note="Passwords do not match."
+        else printf '%s' "$p1" | openssl passwd -6 -stdin; return
+        fi
+    done
+}
+
+valid_host() { [[ $1 =~ ^[a-zA-Z0-9-]+$ ]]; }
+valid_tz() { [[ -f /usr/share/zoneinfo/$1 ]]; }
+valid_locale() { grep -qxF "$1 UTF-8" /usr/share/i18n/SUPPORTED; }
