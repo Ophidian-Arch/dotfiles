@@ -38,7 +38,7 @@ if [[ ! -f "/usr/share/zoneinfo/$TIMEZONE" ]]; then
     echo "ERROR: Invalid timezone. Please check /usr/share/zoneinfo."
     exit 1
 fi
-if ! grep -q "^$LOCALE" /etc/locale.gen 2>/dev/null && ! grep -q "^$LOCALE" /usr/share/i18n/SUPPORTED 2>/dev/null; then
+if ! grep -qxF "$LOCALE UTF-8" /usr/share/i18n/SUPPORTED; then
     echo "ERROR: Invalid locale."
     exit 1
 fi
