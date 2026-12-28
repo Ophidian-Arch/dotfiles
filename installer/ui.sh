@@ -108,7 +108,7 @@ pick_tz() {
         if [[ $choice == "$guess" ]]; then echo "$guess"; return; fi
     fi
     timedatectl list-timezones |
-        gum filter --no-show-help --header "Type to search" --height 10 \
+        gum filter --no-show-help --header "Search timezone" --height 10 \
             --padding "0 $(( ($(tput cols) - 30) / 2 ))" \
             --indicator.foreground "$ACCENT" --header.foreground "$TEXT"
 }
@@ -123,7 +123,7 @@ pick_locale() {
         "English (US)") echo en_US.UTF-8 ;;
         "English (UK)") echo en_GB.UTF-8 ;;
         *) list_locales |
-            gum filter --no-show-help --header "Type to search" --height 10 \
+            gum filter --no-show-help --header "Search language" --height 10 \
                 --padding "0 $(( ($(tput cols) - 30) / 2 ))" \
                 --indicator.foreground "$ACCENT" --header.foreground "$TEXT" | awk '{ print $NF }' ;;
     esac
