@@ -60,3 +60,41 @@ ask_pass() {
 valid_host() { [[ $1 =~ ^[a-zA-Z0-9-]+$ ]]; }
 valid_tz() { [[ -f /usr/share/zoneinfo/$1 ]]; }
 valid_locale() { grep -qxF "$1 UTF-8" /usr/share/i18n/SUPPORTED; }
+
+list_disks() {
+    lsblk -dpno NAME,TYPE,SIZE,MODEL |
+        awk '$2 == "disk" && $1 !~ /zram|loop|boot[0-9]/ { $2=""; print }'
+}
+
+safe_disks() {
+    local disk rest
+    list_disks | while read -r disk rest; do
+        [[ $(lsblk -no FSTYPE "$disk") == *iso9660* ]] || echo "$disk $rest"
+    done
+}
+
+pick_disk() {
+    local disks choice
+    mapfile -t disks < <(safe_disks)
+    ((${#disks[@]})) || return 1
+    header >&2
+    choice=$(menu "Target disk (will be erased)" "${disks[@]}") || return 1
+    echo "${choice%% *}"
+}
+
+confirm_disk() {
+    local disk=$1 info answer
+    info=$(safe_disks | grep "^$disk ") || return 1
+    header >&2
+    centred --foreground "#ff3131" --margin "0 0 1 0" \
+        "ALL DATA will be erased on:" "$info" >&2
+    answer=$(menu "Erase this disk?" "No, go back" "Yes, erase it") || return 1
+    [[ $answer == "Yes, erase it" ]] || return 1
+    header >&2
+    centred --foreground "#ff3131" --margin "0 0 1 0" \
+        "Last check:" "$info" >&2
+    answer=$(gum input --no-show-help --header "Type YES to erase" \
+        --padding "0 $(( ($(tput cols) - 30) / 2 ))" --width 30 \
+        --cursor.foreground "$ACCENT" --header.foreground "$TEXT") || return 1
+    [[ $answer == YES ]]
+}
