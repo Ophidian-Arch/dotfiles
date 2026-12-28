@@ -421,9 +421,13 @@ hl.animation({ leaf = "layers",     enabled = true, speed = 2, bezier = "quick",
 hl.animation({ leaf = "fade",       enabled = true, speed = 2, bezier = "quick" })
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
--- NVIDIA Environment Variables (Ignored if no NVIDIA GPU is present)
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+-- NVIDIA variables: only when the NVIDIA kernel driver is loaded
+local nv = io.open("/sys/module/nvidia/version", "r")
+if nv then
+    nv:close()
+    hl.env("LIBVA_DRIVER_NAME", "nvidia")
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+end
 
 -- Satty: float, centre and keep opaque so the toolbar is never cut off
 hl.window_rule({
