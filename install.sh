@@ -89,6 +89,7 @@ elif grep -qiE "\bnvidia\b" <<< "$GPU_INFO"; then
         GPU_PKGS="nvidia-open nvidia-utils nvidia-prime libva-nvidia-driver mesa vulkan-intel"
     else
         GPU_PKGS="mesa vulkan-intel vulkan-nouveau"
+        [[ $NVIDIA_CLASS == legacy ]] && GPU_PKGS+=" base-devel git dkms linux-headers libglvnd egl-wayland egl-wayland2 egl-gbm egl-x11"
     fi
 elif grep -qiE "\b(amd|ati)\b" <<< "$GPU_INFO"; then
     echo "Detected GPU: AMD"
