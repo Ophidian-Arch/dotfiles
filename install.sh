@@ -75,7 +75,8 @@ fi
 echo "Detected CPU microcode package: ${MICROCODE:-None}"
 
 # 3. Detect GPU Vendor
-GPU_INFO=$(lspci | grep -i -E "vga|3d|display")
+# Testing only: OPHIDIAN_FAKE_GPU replaces the lspci result
+GPU_INFO=${OPHIDIAN_FAKE_GPU:-$(lspci | grep -i -E "vga|3d|display")}
 
 if grep -qi -E "virtio|virtual|vmware|qxl" <<< "$GPU_INFO"; then
     echo "Detected GPU: Virtual Machine (Virtio)"
