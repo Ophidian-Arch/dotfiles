@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Review, commit and push changes to the dotfiles.
+set -euo pipefail
+
+main() {
+    local repo answer message
+    repo=$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")
+
+    if [[ -n $(git -C "$repo" status --porcelain) ]]; then
+        git -C "$repo" status --short --untracked-files=all
+        read -r -p "Commit ALL of these to the public repo? [y/N] " answer
+        [[ $answer == [yY] ]] || exit 0
+        read -r -p "Commit message: " message
+        git -C "$repo" add -A
+        git -C "$repo" commit -m "$message"
+    fi
+    git -C "$repo" push
+}
+
+main "$@"
