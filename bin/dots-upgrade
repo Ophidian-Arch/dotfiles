@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Take a Timeshift snapshot, then do a full system upgrade.
+set -euo pipefail
+
+main() {
+    echo "Check https://archlinux.org/news/ for manual steps first."
+    sudo timeshift --create --btrfs --scripted \
+        --comments "Before dots-upgrade"
+    sudo pacman -Syu
+    echo "Done. Reboot if the kernel or graphics drivers changed."
+}
+
+main "$@"
