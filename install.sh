@@ -3,11 +3,22 @@
 # Run this from the Arch Live ISO.
 set -euo pipefail
 
+# Use the gum TUI if possible, otherwise the plain prompts
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+USE_TUI=no
+if command -v gum >/dev/null || pacman -Sy --noconfirm gum; then
+    USE_TUI=yes
+    CONFIG=$(mktemp)
+    CONFIG="$CONFIG" bash "$SCRIPT_DIR/installer/tui.sh"
+    source "$CONFIG"
+    rm -f "$CONFIG"
+fi
+
 # Prompt for user configuration
-read -r -p "Enter username: " NEW_USER
-read -r -p "Enter timezone (e.g., Australia/Sydney): " TIMEZONE
-read -r -p "Enter locale (e.g., en_AU.UTF-8): " LOCALE
-read -r -p "Enter hostname (e.g., arch-laptop): " HOSTNAME
+[[ $USE_TUI == yes ]] || read -r -p "Enter username: " NEW_USER
+[[ $USE_TUI == yes ]] || read -r -p "Enter timezone (e.g., Australia/Sydney): " TIMEZONE
+[[ $USE_TUI == yes ]] || read -r -p "Enter locale (e.g., en_AU.UTF-8): " LOCALE
+[[ $USE_TUI == yes ]] || read -r -p "Enter hostname (e.g., arch-laptop): " HOSTNAME
 
 # Prompt for a password (hashed immediately; plaintext is never stored)
 prompt_password() {
@@ -23,7 +34,7 @@ prompt_password() {
     PASS_HASH="$(printf '%s' "$p1" | openssl passwd -6 -stdin)"
     unset p1 p2
 }
-prompt_password
+[[ $USE_TUI == yes ]] || prompt_password
 
 # Validate inputs
 if [[ ! "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
@@ -92,7 +103,7 @@ else
 fi
 
 # Select package tier
-read -r -p "Package tier, standard or full [standard]: " TIER
+[[ $USE_TUI == yes ]] || read -r -p "Package tier, standard or full [standard]: " TIER
 TIER=${TIER:-standard}
 if [[ "$TIER" != "standard" && "$TIER" != "full" ]]; then
     echo "Unknown tier: $TIER"
@@ -100,7 +111,7 @@ if [[ "$TIER" != "standard" && "$TIER" != "full" ]]; then
 fi
 
 # Optional disk encryption (off by default)
-read -r -p "Encrypt the disk with LUKS? [y/N]: " LUKS
+[[ $USE_TUI == yes ]] || read -r -p "Encrypt the disk with LUKS? [y/N]: " LUKS
 case "${LUKS,,}" in
     y|yes) LUKS="yes" ;;
     ""|n|no) LUKS="no" ;;
@@ -108,10 +119,12 @@ case "${LUKS,,}" in
 esac
 
 # 4. Select Target Disk
-echo "--- Available Disks ---"
-lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
-echo "-----------------------"
-read -r -p "Enter the target disk (e.g., /dev/nvme0n1 or /dev/vda): " TARGET_DISK
+if [[ $USE_TUI != yes ]]; then
+    echo "--- Available Disks ---"
+    lsblk -dpno NAME,SIZE,MODEL | grep -v -E "sr0|zram|loop"
+    echo "-----------------------"
+    read -r -p "Enter the target disk (e.g., /dev/nvme0n1 or /dev/vda): " TARGET_DISK
+fi
 
 if [[ ! -b "$TARGET_DISK" ]]; then
     echo "ERROR: $TARGET_DISK is not a valid block device."
@@ -120,10 +133,12 @@ fi
 echo "Selected disk: $TARGET_DISK"
 
 # 5. Partition and Format (WARNING: Destructive!)
-read -r -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type the device name ($TARGET_DISK) to continue: " ERASE_CONFIRM
-if [[ "$ERASE_CONFIRM" != "$TARGET_DISK" ]]; then
-    echo "Aborting."
-    exit 1
+if [[ $USE_TUI != yes ]]; then
+    read -r -p "WARNING: This will ERASE ALL DATA on $TARGET_DISK. Type the device name ($TARGET_DISK) to continue: " ERASE_CONFIRM
+    if [[ "$ERASE_CONFIRM" != "$TARGET_DISK" ]]; then
+        echo "Aborting."
+        exit 1
+    fi
 fi
 
 # Ensure formatting tools are installed (Live ISO has them, but just in case)
