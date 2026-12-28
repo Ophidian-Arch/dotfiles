@@ -82,7 +82,14 @@ if grep -qi -E "virtio|virtual|vmware|qxl" <<< "$GPU_INFO"; then
     GPU_PKGS="mesa"
 elif grep -qiE "\bnvidia\b" <<< "$GPU_INFO"; then
     echo "Detected GPU: NVIDIA"
-    GPU_PKGS="nvidia nvidia-utils nvidia-prime mesa vulkan-intel"
+    source "${SCRIPT_DIR}/installer/nvidia.sh"
+    NVIDIA_CLASS=$(nvidia_class "$GPU_INFO")
+    echo "NVIDIA driver group: $NVIDIA_CLASS"
+    if [[ $NVIDIA_CLASS == open ]]; then
+        GPU_PKGS="nvidia-open nvidia-utils nvidia-prime libva-nvidia-driver mesa vulkan-intel"
+    else
+        GPU_PKGS="mesa vulkan-intel vulkan-nouveau"
+    fi
 elif grep -qiE "\b(amd|ati)\b" <<< "$GPU_INFO"; then
     echo "Detected GPU: AMD"
     GPU_PKGS="mesa vulkan-radeon"
@@ -143,6 +150,35 @@ fi
 
 # Ensure formatting tools are installed (Live ISO has them, but just in case)
 pacman -Sy --noconfirm dosfstools btrfs-progs arch-install-scripts
+
+# Find the directory where this script is located
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+# Full tier: enable multilib on the live ISO so pacstrap can find Steam
+if [[ $TIER == full ]]; then
+    sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /etc/pacman.conf
+fi
+
+[[ $IS_VM == yes ]] && GPU_PKGS+=" qemu-guest-agent spice-vdagent"
+
+# Full tier: 32-bit graphics drivers for Steam
+if [[ $TIER == full ]]; then
+    LIB32="lib32-mesa"
+    [[ $GPU_PKGS == *vulkan-radeon* ]] && LIB32+=" lib32-vulkan-radeon"
+    [[ $GPU_PKGS == *vulkan-intel* ]] && LIB32+=" lib32-vulkan-intel"
+    [[ $GPU_PKGS == *nvidia* ]] && LIB32+=" lib32-nvidia-utils"
+    [[ $GPU_PKGS == *vulkan-nouveau* ]] && LIB32+=" lib32-vulkan-nouveau"
+    [[ $LIB32 == lib32-mesa ]] && LIB32+=" lib32-vulkan-swrast"
+    GPU_PKGS+=" $LIB32"
+fi
+
+PKGS=(base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt"))
+echo "Checking package names..."
+pacman -Sy
+if ! pacman -Sp "${PKGS[@]}" >/dev/null; then
+    echo "ERROR: package check failed. Disk not touched."
+    exit 1
+fi
 
 if mountpoint -q /mnt; then pkill gpg-agent 2>/dev/null || true; umount -R /mnt 2>/dev/null || true; fi
 [[ -e /dev/mapper/cryptroot ]] && cryptsetup close cryptroot
@@ -208,28 +244,9 @@ fi
 
 # 7. Pacstrap (Install base system and packages)
 echo "Installing base system and packages (this will take a few minutes)..."
-# Find the directory where this script is located
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-
-# Full tier: enable multilib on the live ISO so pacstrap can find Steam
-if [[ $TIER == full ]]; then
-    sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /etc/pacman.conf
-fi
-
-[[ $IS_VM == yes ]] && GPU_PKGS+=" qemu-guest-agent spice-vdagent"
-
-# Full tier: 32-bit graphics drivers for Steam
-if [[ $TIER == full ]]; then
-    LIB32="lib32-mesa"
-    [[ $GPU_PKGS == *vulkan-radeon* ]] && LIB32+=" lib32-vulkan-radeon"
-    [[ $GPU_PKGS == *vulkan-intel* ]] && LIB32+=" lib32-vulkan-intel"
-    [[ $GPU_PKGS == *nvidia* ]] && LIB32+=" lib32-nvidia-utils"
-    [[ $LIB32 == lib32-mesa ]] && LIB32+=" lib32-vulkan-swrast"
-    GPU_PKGS+=" $LIB32"
-fi
 
 # Install base, kernel, firmware, hardware packages, and common packages from the list
-pacstrap -K /mnt base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt")
+pacstrap -K /mnt "${PKGS[@]}"
 
 # Full tier: keep multilib enabled on the installed system
 if [[ $TIER == full ]]; then
