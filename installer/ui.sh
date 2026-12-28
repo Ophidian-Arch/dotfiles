@@ -98,3 +98,50 @@ confirm_disk() {
         --cursor.foreground "$ACCENT" --header.foreground "$TEXT") || return 1
     [[ $answer == YES ]]
 }
+
+pick_tz() {
+    local guess choice
+    guess=$(curl -fs --max-time 5 https://ipapi.co/timezone) || guess=""
+    header >&2
+    if [[ -n $guess ]] && valid_tz "$guess"; then
+        choice=$(menu "Timezone" "$guess" "Choose from list") || return 1
+        if [[ $choice == "$guess" ]]; then echo "$guess"; return; fi
+    fi
+    timedatectl list-timezones |
+        gum filter --no-show-help --header "Type to search" --height 10 \
+            --padding "0 $(( ($(tput cols) - 30) / 2 ))" \
+            --indicator.foreground "$ACCENT" --header.foreground "$TEXT"
+}
+
+pick_locale() {
+    local choice
+    header >&2
+    choice=$(menu "Choose your language" "English (Australia)" \
+        "English (US)" "English (UK)" "Other (search)") || return 1
+    case $choice in
+        "English (Australia)") echo en_AU.UTF-8 ;;
+        "English (US)") echo en_US.UTF-8 ;;
+        "English (UK)") echo en_GB.UTF-8 ;;
+        *) list_locales |
+            gum filter --no-show-help --header "Type to search" --height 10 \
+                --padding "0 $(( ($(tput cols) - 30) / 2 ))" \
+                --indicator.foreground "$ACCENT" --header.foreground "$TEXT" | awk '{ print $NF }' ;;
+    esac
+}
+
+list_locales() {
+    awk '$2 == "UTF-8" {
+        code = $1; file = code; sub(/\.UTF-8/, "", file)
+        path = "/usr/share/i18n/locales/" file
+        lang = ""; terr = ""
+        while ((getline line < path) > 0) {
+            split(line, q, "\"")
+            if (line ~ /^language /) lang = q[2]
+            if (line ~ /^territory /) terr = q[2]
+        }
+        close(path)
+        if (terr != "")
+            lang = lang " (" toupper(substr(terr, 1, 1)) substr(terr, 2) ")"
+        print lang "  " code
+    }' /usr/share/i18n/SUPPORTED
+}
