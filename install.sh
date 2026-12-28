@@ -421,3 +421,9 @@ text/plain=org.xfce.mousepad.desktop
 application/x-zerosize=org.xfce.mousepad.desktop
 MIME_EOF
 arch-chroot /mnt chown "$NEW_USER:$NEW_USER" "/home/$NEW_USER/.config/mimeapps.list"
+
+# Legacy NVIDIA cards: AUR build, falls back to nouveau on failure
+if [[ ${NVIDIA_CLASS:-} == legacy ]]; then
+    arch-chroot /mnt bash "/home/$NEW_USER/dotfiles/installer/nvidia-legacy.sh" "$NEW_USER" ||
+        echo "WARNING: NVIDIA step failed."
+fi
