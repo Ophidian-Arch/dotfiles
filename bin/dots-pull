@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Update the Ophidian dotfiles and reload the desktop.
+set -euo pipefail
+
+main() {
+    local repo before
+    repo=$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")
+    before=$(git -C "$repo" rev-parse HEAD)
+    git -C "$repo" pull --ff-only
+    [[ $before != $(git -C "$repo" rev-parse HEAD) ]] || exit 0
+
+    if ! git -C "$repo" diff --quiet "$before" HEAD -- install.sh 'packages-*.txt'; then
+        echo "Note: installer or package lists changed; not applied here."
+    fi
+    if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+        hyprctl reload
+        hyprctl configerrors
+        systemctl --user restart waybar
+        makoctl reload
+    fi
+}
+
+main "$@"
