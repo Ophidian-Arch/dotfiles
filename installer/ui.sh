@@ -1,5 +1,5 @@
 ACCENT="#39ff14" TEXT="#d8dae5" MUTED="#6c7086"
-SUBTITLE="H Y P R L A N D   I N S T A L L E R"
+SUBTITLE="A R C H   +   H Y P R L A N D"
 BANNER="$(dirname "${BASH_SOURCE[0]}")/../assets/banner.txt"
 
 centred() { gum style --width "$(tput cols)" --align center "$@"; }
