@@ -346,10 +346,6 @@ else
 fi
 
 # Generate the main GRUB config
-if [[ "$GPU_PKGS" == *"nvidia"* ]]; then
-    echo "Applying NVIDIA Wayland kernel parameters..."
-    sed -i 's/GRUB_CMDLINE_LINUX_DEFAULT="/GRUB_CMDLINE_LINUX_DEFAULT="nvidia_drm.modeset=1 /' /etc/default/grub
-fi
 # Hardware hook: run the staged script, stop the install if it fails
 if [[ -f /root/hw-hook.sh ]]; then
     bash /root/hw-hook.sh || { echo "ERROR: hardware hook failed, stopping."; exit 1; }
