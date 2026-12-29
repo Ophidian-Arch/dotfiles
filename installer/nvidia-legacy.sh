@@ -15,6 +15,7 @@ build() {
     runuser -u "$user" -- env HOME="$dir" bash -c '
         cd "$HOME" &&
         git clone https://aur.archlinux.org/nvidia-580xx-utils.git src &&
+        git -C src checkout -q 444a1747c95f22195d5932f9a7515cfbe3e84671 &&
         cd src && makepkg' &&
     pacman -U --noconfirm "$dir"/src/nvidia-580xx-{utils,dkms}-[0-9]*.pkg.tar.zst &&
     has_module
@@ -24,6 +25,7 @@ build32() {
     runuser -u "$user" -- env HOME="$dir" bash -c '
         cd "$HOME" &&
         git clone https://aur.archlinux.org/lib32-nvidia-580xx-utils.git src32 &&
+        git -C src32 checkout -q ba5d41b7a2b123ba2ad516b8c82f75028c640d8c &&
         cd src32 && makepkg' || return 1
     local ver
     ver=$(pacman -Q nvidia-580xx-utils | awk '{print $2}')
