@@ -3,6 +3,13 @@
 # Run this from the Arch Live ISO.
 set -euo pipefail
 
+# Secure Boot: warn only (the last byte of the variable is 1 when enabled)
+SB_VAR=${OPHIDIAN_SB_VAR:-/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c}
+if [[ -r $SB_VAR ]] && [[ $(od -An -t u1 "$SB_VAR" | awk "{print \$NF}") == 1 ]]; then
+    echo "WARNING: Secure Boot is ON. The installed system will not boot until you turn it off in firmware."
+    read -r -p "Press Enter to continue, or Ctrl+C to stop: " </dev/tty
+fi
+
 # Use the gum TUI if possible, otherwise the plain prompts
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 USE_TUI=no
