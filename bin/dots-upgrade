@@ -7,6 +7,15 @@ main() {
     sudo timeshift --create --btrfs --scripted \
         --comments "Before dots-upgrade"
     sudo pacman -Syu
+    if pacman -Qq nvidia-580xx-dkms &>/dev/null; then
+        local p
+        for p in /usr/lib/modules/*/pkgbase; do
+            if ! find "${p%/pkgbase}" -name 'nvidia.ko*' | grep -q .; then
+                echo "WARNING: no NVIDIA module for kernel $(<"$p")."
+                echo "Do not reboot into it until this is fixed."
+            fi
+        done
+    fi
     echo "Done. Reboot if the kernel or graphics drivers changed."
 }
 
