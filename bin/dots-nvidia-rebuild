@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Rebuild the AUR NVIDIA 580xx driver. Removes nothing on failure.
+set -euo pipefail
+
+main() {
+    if ! pacman -Qq nvidia-580xx-dkms &>/dev/null; then
+        echo "NVIDIA 580xx is not installed. Nothing to rebuild."
+        exit 1
+    fi
+    sudo timeshift --create --btrfs --scripted \
+        --comments "Before NVIDIA rebuild"
+    sudo bash "$HOME/dotfiles/installer/nvidia-legacy.sh" "$USER" rebuild
+}
+
+main "$@"

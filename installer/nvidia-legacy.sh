@@ -35,6 +35,9 @@ if build; then
     if pacman -Qq lib32-mesa &>/dev/null; then
         build32 || echo "WARNING: 32-bit NVIDIA failed. 32-bit games may not work."
     fi
+elif [[ ${2:-} == rebuild ]]; then
+    echo "WARNING: NVIDIA rebuild failed. Nothing was removed."
+    echo "Check 'dkms status' before rebooting."
 else
     echo "WARNING: NVIDIA build failed. Using nouveau."
     for p in nvidia-580xx-dkms nvidia-580xx-utils; do

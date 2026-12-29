@@ -389,7 +389,7 @@ mkdir -p /etc/greetd
 cp /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml && chown root:root /etc/greetd/config.toml && chmod 644 /etc/greetd/config.toml
 
 # System-level links for the dots scripts
-ln -sfn /home/$NEW_USER/dotfiles/bin/dots-{pull,push,upgrade} /usr/local/bin/
+ln -sfn /home/$NEW_USER/dotfiles/bin/dots-{pull,push,upgrade,nvidia-rebuild} /usr/local/bin/
 
 # User-level symlinks
 runuser -u $NEW_USER -- bash -c '
