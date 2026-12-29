@@ -42,7 +42,7 @@ elif [[ ${2:-} == rebuild ]]; then
     echo "Check 'dkms status' before rebooting."
 else
     echo "WARNING: NVIDIA build failed. Using nouveau."
-    for p in nvidia-580xx-dkms nvidia-580xx-utils; do
+    for p in lib32-nvidia-580xx-utils nvidia-580xx-dkms nvidia-580xx-utils; do
         pacman -Qq "$p" &>/dev/null && pacman -R --noconfirm "$p"
     done
     mkinitcpio -P
