@@ -186,7 +186,7 @@ if [[ $TIER == full ]]; then
     GPU_PKGS+=" $LIB32"
 fi
 
-PKGS=(base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == full ]] && cat "${SCRIPT_DIR}/packages-full.txt"))
+PKGS=(base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER != full ]] || cat "${SCRIPT_DIR}/packages-full.txt"))
 echo "Checking package names..."
 pacman -Sy
 if ! pacman -Sp "${PKGS[@]}" >/dev/null; then
