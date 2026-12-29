@@ -102,6 +102,10 @@ else
     echo "Detected GPU: Unknown (Falling back to basic mesa)"
     GPU_PKGS="mesa"
 fi
+# Hybrid laptops: also add the Intel video driver next to NVIDIA
+if [[ -n ${NVIDIA_CLASS:-} ]] && grep -qiw intel <<< "$GPU_INFO"; then
+    GPU_PKGS+=" intel-media-driver"
+fi
 echo "GPU packages to install: $GPU_PKGS"
 
 # Detect if running in a VM
