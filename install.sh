@@ -260,6 +260,7 @@ fi
 echo "Installing base system and packages (this will take a few minutes)..."
 
 # Install base, kernel, firmware, hardware packages, and common packages from the list
+mkdir -p /mnt/etc; echo "KEYMAP=us" > /mnt/etc/vconsole.conf
 pacstrap -K /mnt "${PKGS[@]}"
 
 # Full tier: keep multilib enabled on the installed system
@@ -323,7 +324,6 @@ printf 'root:%s\n%s:%s\n' "$PASS_HASH" "$NEW_USER" "$PASS_HASH" | arch-chroot /m
 
 # LUKS: teach the initramfs to unlock root, then rebuild it
 if [[ "$LUKS" == "yes" ]]; then
-    [[ -f /mnt/etc/vconsole.conf ]] || echo "KEYMAP=us" > /mnt/etc/vconsole.conf
     sed -i -E '/^HOOKS=/{s/ keyboard / /; s/ autodetect / keyboard autodetect /; s/ filesystems / sd-encrypt filesystems /}' /mnt/etc/mkinitcpio.conf
     grep -q '^HOOKS=.* sd-encrypt filesystems ' /mnt/etc/mkinitcpio.conf
     arch-chroot /mnt mkinitcpio -P
