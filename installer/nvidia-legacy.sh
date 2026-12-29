@@ -5,7 +5,10 @@ dir=$(mktemp -d /var/tmp/nvidia.XXXXXX) || exit 0
 chown "$user": "$dir"
 
 has_module() {
-    find /usr/lib/modules -name 'nvidia.ko*' | grep -q .
+    local p
+    for p in /usr/lib/modules/*/pkgbase; do
+        find "${p%/pkgbase}" -name 'nvidia.ko*' | grep -q . || return 1
+    done
 }
 
 build() {
@@ -17,8 +20,21 @@ build() {
     has_module
 }
 
+build32() {
+    runuser -u "$user" -- env HOME="$dir" bash -c '
+        cd "$HOME" &&
+        git clone https://aur.archlinux.org/lib32-nvidia-580xx-utils.git src32 &&
+        cd src32 && makepkg' || return 1
+    local ver
+    ver=$(pacman -Q nvidia-580xx-utils | awk '{print $2}')
+    pacman -U --noconfirm "$dir"/src32/lib32-nvidia-580xx-utils-"${ver%-*}"-*.pkg.tar.zst
+}
+
 if build; then
     echo "NVIDIA 580xx installed."
+    if pacman -Qq lib32-mesa &>/dev/null; then
+        build32 || echo "WARNING: 32-bit NVIDIA failed. 32-bit games may not work."
+    fi
 else
     echo "WARNING: NVIDIA build failed. Using nouveau."
     for p in nvidia-580xx-dkms nvidia-580xx-utils; do
