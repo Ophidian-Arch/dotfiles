@@ -162,7 +162,7 @@ if [[ $USE_TUI != yes ]]; then
 fi
 
 # Ensure formatting tools are installed (Live ISO has them, but just in case)
-pacman -Sy --noconfirm dosfstools btrfs-progs arch-install-scripts
+pacman -Sy --noconfirm --needed dosfstools btrfs-progs arch-install-scripts
 
 # Find the directory where this script is located
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
