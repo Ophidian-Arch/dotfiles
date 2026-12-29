@@ -1,6 +1,12 @@
 # Build the 580xx driver (AUR). Run as root: nvidia-legacy.sh USERNAME
 # Never fails the install: on error it rolls back to nouveau.
 user=$1
+if ! pacman -Qq linux-lts &>/dev/null ||
+    { [[ -z ${OPHIDIAN_FAKE_GPU:-} ]] &&
+      ! grep -qs 0x10de /sys/bus/pci/devices/*/vendor; }; then
+    echo "Not a legacy NVIDIA install. Nothing done."
+    exit 1
+fi
 dir=$(mktemp -d /var/tmp/nvidia.XXXXXX) || exit 0
 chown "$user": "$dir"
 
