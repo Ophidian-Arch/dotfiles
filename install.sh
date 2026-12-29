@@ -354,6 +354,7 @@ if [[ -f /root/hw-hook.sh ]]; then
     bash /root/hw-hook.sh || { echo "ERROR: hardware hook failed, stopping."; exit 1; }
     rm /root/hw-hook.sh
 fi
+echo 'GRUB_TOP_LEVEL="/boot/vmlinuz-linux"' >> /etc/default/grub
 grub-mkconfig -o /boot/grub/grub.cfg
 
 # Configure grub-btrfsd to watch Timeshift instead of Snapper
