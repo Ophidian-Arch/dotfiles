@@ -1,6 +1,6 @@
 # Ophidian
 
-A lean, modular Arch Linux + Hyprland desktop and installer. No AUR packages.
+A lean, modular Arch Linux + Hyprland desktop and installer. No AUR packages, except the legacy NVIDIA driver.
 
 ## Install
 
@@ -17,7 +17,10 @@ timezone, language, tier, encryption and disk.
 ## Status
 
 Tested mainly in virtual machines. A fresh install on real hardware is
-still to be tested. Do not use it on NVIDIA machines yet.
+still to be tested.
+NVIDIA support has only been tested in a VM with a faked GPU.
+
+Turn Secure Boot off in firmware first.
 
 ## Features
 
@@ -40,11 +43,19 @@ Off by default. It asks for your passphrase twice at each boot, and the
 first prompt uses a US keyboard layout. For full protection, **shut down
 instead of suspending**. TRIM is not passed through.
 
+**Back up the LUKS header** and keep the file private, on another drive.
+Find your `crypto_LUKS` partition with `lsblk -f`, then run (example device):
+
+    sudo cryptsetup luksHeaderBackup /dev/nvme0n1p2 --header-backup-file luks-header.img
+
 ## Commands
 
 - `dots-pull`: update the dotfiles and reload the desktop.
 - `dots-push`: review, commit and push (needs write access).
 - `dots-upgrade`: snapshot the system (not /home), then `pacman -Syu`.
+  It does not update AUR packages.
+- `dots-nvidia-rebuild`: legacy NVIDIA only. Run after `dots-pull` brings
+  new driver pins.
 
 ## Keys
 
