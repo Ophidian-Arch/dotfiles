@@ -2,6 +2,7 @@
 # Bluetooth menu for Waybar, shown with fuzzel
 . "$(dirname "$0")/menu-lib.sh"
 note() { command -v notify-send >/dev/null 2>&1 && notify-send -a Bluetooth "Bluetooth" "$1"; }
+set -- /sys/class/bluetooth/hci*; [ -e "$1" ] || { note "No Bluetooth adapter found"; exit 0; }
 tab=$(printf '\t')
 powered() { [ "$(bluetoothctl show | awk '/Powered:/{print $2}')" = "yes" ]; }
 scan() { pkill -f 'bluetoothctl --timeout 20 scan on' 2>/dev/null; setsid -f bluetoothctl --timeout 20 scan on >/dev/null 2>&1; }
