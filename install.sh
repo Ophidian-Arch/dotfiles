@@ -289,9 +289,10 @@ genfstab -U /mnt >> /mnt/etc/fstab
 
 echo "Configuring the system inside chroot..."
 arch-chroot /mnt /bin/bash <<CHROOT_EOF
+set -e
 # Set timezone
 ln -sf /usr/share/zoneinfo/$TIMEZONE /etc/localtime
-hwclock --systohc
+hwclock --systohc || echo "WARNING: hwclock failed, continuing"
 
 # Set locale
 echo "$LOCALE UTF-8" >> /etc/locale.gen
@@ -394,17 +395,20 @@ cp -R "$SCRIPT_DIR" "/mnt/home/$NEW_USER/dotfiles"
 
 # Enter chroot to fix ownership and create symlinks
 arch-chroot /mnt /bin/bash <<CHROOT_EOF
+set -e
 chown -R $NEW_USER:$NEW_USER /home/$NEW_USER/dotfiles
 
 # System-level symlink for Greetd
 mkdir -p /etc/greetd
-cp /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml && chown root:root /etc/greetd/config.toml && chmod 644 /etc/greetd/config.toml
+cp /home/$NEW_USER/dotfiles/config/greetd/config.toml /etc/greetd/config.toml
+chown root:root /etc/greetd/config.toml
+chmod 644 /etc/greetd/config.toml
 
 # System-level links for the dots scripts
 ln -sfn /home/$NEW_USER/dotfiles/bin/dots-{pull,push,upgrade,nvidia-rebuild} /usr/local/bin/
 
 # User-level symlinks
-runuser -u $NEW_USER -- bash -c '
+runuser -u $NEW_USER -- bash -ec '
   mkdir -p ~/.config
   ln -sfn ~/dotfiles/config/hypr ~/.config/hypr
   ln -sfn ~/dotfiles/config/waybar ~/.config/waybar
@@ -418,13 +422,13 @@ runuser -u $NEW_USER -- bash -c '
   mkdir -p ~/.local/share/applications
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
   mkdir -p ~/dotfiles/wallpapers
-  [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png
+  [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png || echo "WARNING: wallpaper copy failed, continuing"
 '
 
 # Set dark theme for GTK apps (requires dbus in chroot)
-runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' || echo "WARNING: gsettings failed, continuing"
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || echo "WARNING: gsettings failed, continuing"
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' || echo "WARNING: gsettings failed, continuing"
 CHROOT_EOF
 
 
