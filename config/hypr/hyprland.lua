@@ -297,7 +297,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))  -- desc: File manager
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))  -- desc: Fullscreen toggle
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))  -- desc: Floating toggle
-hl.bind("SUPER_L", hl.dsp.exec_cmd("pkill -x fuzzel || fuzzel"), { release = true })  -- desc: App launcher (tap SUPER, tap again to close)
+hl.bind("SUPER_L", hl.dsp.exec_cmd("pkill -x fuzzel || fuzzel"), { release = true })  -- desc: App launcher (tap again to close)
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/cliphist-fuzzel-img"))  -- desc: Clipboard history
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))  -- desc: Screenshot menu
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))  -- desc: Lock screen
