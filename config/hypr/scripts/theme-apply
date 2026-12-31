@@ -16,4 +16,14 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/waybar.css" <<CSS
+@define-color bg #$bg;
+@define-color surface #$surface;
+@define-color surface_hi #$highlight;
+@define-color text #$text;
+@define-color muted #$muted;
+@define-color accent #$accent;
+@define-color warning #$warning;
+CSS
+systemctl --user try-restart waybar.service || true
 echo "applied $theme"

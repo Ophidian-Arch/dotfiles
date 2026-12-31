@@ -5,6 +5,7 @@
 @define-color muted #6c7086;
 @define-color accent #39ff14;
 @define-color warning #ff3131;
+@import "../../.local/state/hypr-theme/waybar.css";
 
 * {
     font-family: "JetBrainsMono Nerd Font", sans-serif;
