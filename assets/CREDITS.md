@@ -10,7 +10,7 @@
 
 ## Theme wallpapers (assets/wallpapers)
 
-From StockSnap (https://stocksnap.io), CC0. Resized copies.
+From StockSnap (https://stocksnap.io), CC0. Resized copies, except red.jpg (original).
 
 | File | StockSnap ID |
 |---|---|
