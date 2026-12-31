@@ -464,3 +464,6 @@ hl.window_rule({
     center = true,
     size   = { "monitor_w * 0.6", "monitor_h * 0.7" },
 })
+
+-- theme colours (written by theme-apply)
+pcall(dofile, os.getenv("HOME") .. "/.local/state/hypr-theme/hypr.lua")

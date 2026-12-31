@@ -16,6 +16,12 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/hypr.lua" <<LUA
+hl.config({ general = { col = {
+    active_border = { colors = { "rgba(${accent}ff)", "rgba(${accent_dim}ff)" }, angle = 45 },
+} } })
+LUA
+hyprctl reload >/dev/null || true
 cat > "$out/mako" <<MAKO
 format=<b>%s</b>\n<span foreground="#$muted">%b</span>
 background-color=#${bg}80
