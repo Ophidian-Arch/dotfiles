@@ -16,7 +16,7 @@ From StockSnap (https://stocksnap.io), CC0. Resized copies, except red.jpg (orig
 |---|---|
 | green.jpg | VBZ0225M48 |
 | red.jpg | JRWTAGP8WI |
-| blur.jpg | E8J0ITXVXI |
-| nord.jpg | PAQQZVB35H |
-| gruvbox.jpg | QV2OIOPQBQ |
-| tokyo-night.jpg | OXCANVMVQV |
+| grey.jpg | E8J0ITXVXI |
+| cyan.jpg | PAQQZVB35H |
+| yellow.jpg | QV2OIOPQBQ |
+| blue.jpg | OXCANVMVQV |
