@@ -18,12 +18,11 @@ anchor=top-center
 icons=1
 max-icon-size=32
 progress-color=source #39ff1466
+include=~/.local/state/hypr-theme/mako
 
 [urgency=low]
-border-color=#6c7086
 
 [urgency=critical]
-border-color=#ff3131
 default-timeout=0
 
 [app-name=osd]

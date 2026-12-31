@@ -16,6 +16,20 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/mako" <<MAKO
+format=<b>%s</b>\n<span foreground="#$muted">%b</span>
+background-color=#${bg}80
+text-color=#$text
+border-color=#$accent
+progress-color=source #${accent}66
+
+[urgency=low]
+border-color=#$muted
+
+[urgency=critical]
+border-color=#$warning
+MAKO
+makoctl reload || true
 cat > "$out/fuzzel.ini" <<INI
 [colors]
 background=${bg}b3
