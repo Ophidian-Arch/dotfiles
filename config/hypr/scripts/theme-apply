@@ -68,4 +68,5 @@ cat > "$out/waybar.css" <<CSS
 @define-color warning #$warning;
 CSS
 systemctl --user try-restart waybar.service || true
+"$repo/config/hypr/scripts/wallpaper-set" "$repo/assets/wallpapers/$theme.jpg"
 echo "applied $theme"
