@@ -16,6 +16,20 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/fuzzel.ini" <<INI
+[colors]
+background=${bg}b3
+text=${text}ff
+input=${text}ff
+message=${text}ff
+prompt=${accent}ff
+placeholder=${muted}ff
+counter=${muted}ff
+match=${accent}ff
+selection=${accent}33
+selection-match=${accent}ff
+border=${accent}ff
+INI
 cat > "$out/waybar.css" <<CSS
 @define-color bg #$bg;
 @define-color surface #$surface;
