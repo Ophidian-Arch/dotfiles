@@ -423,6 +423,11 @@ runuser -u $NEW_USER -- bash -ec '
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
   mkdir -p ~/dotfiles/wallpapers
   [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png || echo "WARNING: wallpaper copy failed, continuing"
+  if [ ! -e ~/.config/fcitx5/profile ]; then
+    mkdir -p ~/.config/fcitx5 &&
+    cp ~/dotfiles/config/fcitx5/profile ~/.config/fcitx5/ ||
+    echo "WARNING: fcitx5 profile copy failed, continuing"
+  fi
   if [ ! -e ~/.config/mozilla/firefox/profiles.ini ]; then
     mkdir -p ~/.config/mozilla/firefox/ophidian.default/chrome &&
     cp ~/dotfiles/config/firefox/user.js ~/.config/mozilla/firefox/ophidian.default/ &&
