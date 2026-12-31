@@ -16,6 +16,14 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/hyprlock.conf" <<LK
+\$tc_accent = rgba(${accent}cc)
+\$tc_check = rgba(${accent}ff)
+\$tc_dim = rgba(${accent_dim}8c)
+\$tc_text = rgba(${text}ff)
+\$tc_fail = rgba(${warning}ff)
+\$tc_muted = $muted
+LK
 cat > "$out/hypr.lua" <<LUA
 hl.config({ general = { col = {
     active_border = { colors = { "rgba(${accent}ff)", "rgba(${accent_dim}ff)" }, angle = 45 },
