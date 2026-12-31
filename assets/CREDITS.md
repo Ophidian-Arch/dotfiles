@@ -7,3 +7,16 @@
 - Licence: CC0-1.0 (public domain dedication), script and image
 - Licence text: https://creativecommons.org/publicdomain/zero/1.0/
 - Regenerate: `python3 assets/make-wall.py assets/default-wall.png`
+
+## Theme wallpapers (assets/wallpapers)
+
+From StockSnap (https://stocksnap.io), CC0. Resized copies.
+
+| File | StockSnap ID |
+|---|---|
+| green.jpg | VBZ0225M48 |
+| red.jpg | JRWTAGP8WI |
+| blur.jpg | E8J0ITXVXI |
+| nord.jpg | PAQQZVB35H |
+| gruvbox.jpg | QV2OIOPQBQ |
+| tokyo-night.jpg | OXCANVMVQV |
