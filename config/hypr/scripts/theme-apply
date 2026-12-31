@@ -54,7 +54,7 @@ prompt=${accent}ff
 placeholder=${muted}ff
 counter=${muted}ff
 match=${accent}ff
-selection=${accent}33
+selection=${accent}4d
 selection-match=${accent}ff
 border=${accent}ff
 INI
