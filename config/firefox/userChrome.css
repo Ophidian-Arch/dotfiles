@@ -1,0 +1,18 @@
+#navigator-toolbox, #TabsToolbar, #nav-bar {
+  background: #000000 !important;
+  color: #d8dae5 !important;
+}
+.tab-background:is([selected]) {
+  background: #000000 !important;
+  outline: 1px solid #39ff14 !important;
+}
+#urlbar-background, .urlbar-background {
+  background: #1c1c26 !important;
+}
+#urlbar[focused] :is(#urlbar-background, .urlbar-background) {
+  outline: 1px solid #39ff14 !important;
+}
+#urlbar-input::selection {
+  background: #39ff14 !important;
+  color: #000000 !important;
+}
