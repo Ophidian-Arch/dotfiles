@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper
+Comment=Change the wallpaper
+Exec=sh -c "~/.config/waybar/scripts/wallpaper-menu"
+Terminal=false
+Categories=Utility;

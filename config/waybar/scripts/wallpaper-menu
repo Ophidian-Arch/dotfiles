@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pick a wallpaper, built-in or your own (fuzzel)
+repo=$(dirname "$(readlink -f "$0")")/../../..
+own="$repo/wallpapers"
+icon=$(printf '\U000F02E9'); plus=$(printf '\U000F0415')
+pick=$({
+  for f in "$repo"/assets/wallpapers/*.jpg; do
+    printf '%s  %s\n' "$icon" "$(basename "$f" .jpg)"
+  done
+  for f in "$own"/*.jpg "$own"/*.jpeg "$own"/*.png "$own"/*.webp "$own"/*.JPG; do
+    [ -f "$f" ] && printf '%s  %s\n' "$icon" "${f##*/}"
+  done
+  printf '%s  Add your own…\n' "$plus"
+  } | fuzzel --dmenu --prompt='' --placeholder='Wallpaper…' --width=44 --lines=10)
+[ -n "$pick" ] || exit 0
+name=${pick#*  }
+case "$name" in
+  'Add your own…')
+    src=$(zenity --file-selection --title='Add a wallpaper' --filename="$HOME/Downloads/" --file-filter='Images | *.jpg *.jpeg *.png *.webp *.svg *.JPG') || exit 0
+    exec "$repo/config/hypr/scripts/wallpaper-add" "$src" ;;
+esac
+img="$own/$name"
+[ -f "$img" ] || img="$repo/assets/wallpapers/$name.jpg"
+exec "$repo/config/hypr/scripts/wallpaper-set" "$img"

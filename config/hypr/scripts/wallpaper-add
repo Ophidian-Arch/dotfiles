@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Usage: wallpaper-add IMAGE (keeps a copy, then applies it)
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+own="$here/../../../wallpapers"
+name=$(basename "$1")
+mkdir -p "$own"
+case "${name,,}" in
+  *.svg) dest="$own/${name%.*}.png"
+         rsvg-convert -a -w 1600 -h 900 "$1" | magick png:- -background black -gravity center -extent 2560x1440 -alpha remove "$dest" ;;
+  *)     dest="$own/$name"
+         [ -e "$dest" ] || cp -- "$1" "$dest" ;;
+esac
+exec "$here/wallpaper-set" "$dest"
