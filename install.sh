@@ -423,6 +423,13 @@ runuser -u $NEW_USER -- bash -ec '
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
   mkdir -p ~/dotfiles/wallpapers
   [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png || echo "WARNING: wallpaper copy failed, continuing"
+  if [ ! -e ~/.config/mozilla/firefox/profiles.ini ]; then
+    mkdir -p ~/.config/mozilla/firefox/ophidian.default/chrome &&
+    cp ~/dotfiles/config/firefox/user.js ~/.config/mozilla/firefox/ophidian.default/ &&
+    ln -sfn ~/dotfiles/config/firefox/userChrome.css ~/.config/mozilla/firefox/ophidian.default/chrome/userChrome.css &&
+    cp ~/dotfiles/config/firefox/profiles.ini ~/.config/mozilla/firefox/ ||
+    echo "WARNING: firefox theme setup failed, continuing"
+  fi
 '
 
 # Set dark theme for GTK apps (requires dbus in chroot)
