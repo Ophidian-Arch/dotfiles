@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Theme
+Comment=Change colours and wallpaper
+Exec=sh -c "~/.config/waybar/scripts/theme-menu"
+Terminal=false
+Categories=Utility;
