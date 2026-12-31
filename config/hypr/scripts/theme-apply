@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Usage: theme-apply NAME
+set -euo pipefail
+repo=$(dirname "$(readlink -f "$0")")/../../..
+theme=${1:?usage: theme-apply NAME}
+source "$repo/themes/$theme.conf"
+out=~/.local/state/hypr-theme
+mkdir -p "$out"
+cat > "$out/kitty.conf" <<EOF
+foreground #$text
+background #$bg
+cursor #$accent
+cursor_text_color #$bg
+selection_foreground #$text
+selection_background #$highlight
+url_color #$accent
+EOF
+pkill -USR1 -x kitty || true
+echo "applied $theme"
