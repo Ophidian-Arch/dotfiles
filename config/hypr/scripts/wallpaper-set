@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Usage: wallpaper-set IMAGE
+set -euo pipefail
+img=$(readlink -f "${1:?usage: wallpaper-set IMAGE}")
+[ -f "$img" ] || { echo "no such file: $img" >&2; exit 1; }
+out=~/.local/state/hypr-theme
+mkdir -p "$out"
+printf '$wall = %s\n' "$img" > "$out/wallpaper.conf"
+hyprctl hyprpaper wallpaper ",$img,cover"
