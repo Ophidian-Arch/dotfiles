@@ -16,6 +16,7 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+sed -e "s/#000000/#$bg/g" -e "s/#1c1c26/#$surface/g" -e "s/#d8dae5/#$text/g" -e "s/#39ff14/#$accent/g" "$repo/config/firefox/userChrome.css" > "$out/firefox.css"
 cat > "$out/gtk.css" <<CSS
 @define-color tc_bg #$bg;
 @define-color tc_hi #$highlight;

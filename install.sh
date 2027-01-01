@@ -435,7 +435,7 @@ runuser -u $NEW_USER -- bash -ec '
   if [ ! -e ~/.config/mozilla/firefox/profiles.ini ]; then
     mkdir -p ~/.config/mozilla/firefox/ophidian.default/chrome &&
     cp ~/dotfiles/config/firefox/user.js ~/.config/mozilla/firefox/ophidian.default/ &&
-    ln -sfn ~/dotfiles/config/firefox/userChrome.css ~/.config/mozilla/firefox/ophidian.default/chrome/userChrome.css &&
+    ln -sfn ~/.local/state/hypr-theme/firefox.css ~/.config/mozilla/firefox/ophidian.default/chrome/userChrome.css &&
     cp ~/dotfiles/config/firefox/profiles.ini ~/.config/mozilla/firefox/ ||
     echo "WARNING: firefox theme setup failed, continuing"
   fi
