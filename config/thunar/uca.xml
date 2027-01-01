@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1797031040865007-1</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Example for a custom action</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>preferences-desktop-wallpaper</icon>
+	<name>Set as wallpaper</name>
+	<unique-id>ophidian-wallpaper-1</unique-id>
+	<command>sh -c '"$HOME/.config/hypr/scripts/wallpaper-add" "$1"' sh %f</command>
+	<description>Use this image as the wallpaper</description>
+	<patterns>*</patterns>
+	<image-files/>
+</action>
+</actions>

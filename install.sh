@@ -424,6 +424,9 @@ runuser -u $NEW_USER -- bash -ec '
   mkdir -p ~/dotfiles/wallpapers
   [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png || echo "WARNING: wallpaper copy failed, continuing"
   ~/dotfiles/config/hypr/scripts/theme-apply green || echo "WARNING: theme setup failed, continuing"
+  ln -sf ~/dotfiles/local/share/applications/theme.desktop ~/dotfiles/local/share/applications/wallpaper.desktop ~/.local/share/applications/
+  mkdir -p ~/.config/Thunar
+  [ -e ~/.config/Thunar/uca.xml ] || cp ~/dotfiles/config/thunar/uca.xml ~/.config/Thunar/ || echo "WARNING: thunar actions copy failed, continuing"
   if [ ! -e ~/.config/fcitx5/profile ]; then
     mkdir -p ~/.config/fcitx5 &&
     cp ~/dotfiles/config/fcitx5/profile ~/.config/fcitx5/ ||
@@ -450,8 +453,19 @@ cat > "/mnt/home/$NEW_USER/.config/mimeapps.list" <<'MIME_EOF'
 [Default Applications]
 text/plain=org.xfce.mousepad.desktop
 application/x-zerosize=org.xfce.mousepad.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/png=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/bmp=org.xfce.ristretto.desktop
+image/tiff=org.xfce.ristretto.desktop
+image/svg+xml=org.xfce.ristretto.desktop
 MIME_EOF
 arch-chroot /mnt chown "$NEW_USER:$NEW_USER" "/home/$NEW_USER/.config/mimeapps.list"
+
+# Thunar's Xfce wallpaper plugin does nothing on Hyprland
+sed -i '/^\[options\]/a NoExtract = usr/lib/thunarx-3/thunar-wallpaper-plugin.so' /mnt/etc/pacman.conf
+rm -f /mnt/usr/lib/thunarx-3/thunar-wallpaper-plugin.so
 
 # Legacy NVIDIA cards: AUR build, falls back to nouveau on failure
 if [[ ${NVIDIA_CLASS:-} == legacy ]]; then
