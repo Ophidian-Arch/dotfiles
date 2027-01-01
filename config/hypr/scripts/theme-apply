@@ -16,6 +16,7 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+sed -e "s/#ff000000/#ff$bg/g" -e "s/#ff1c1c26/#ff$surface/g" -e "s/#ff2a2a3a/#ff$highlight/g" -e "s/#ffd8dae5/#ff$text/g" -e "s/#ff6c7086/#ff$muted/g" -e "s/#ff39ff14/#ff$accent/g" "$repo/config/qt6ct/colors/black.conf" > "$out/qt6ct.conf"
 sed -e "s/#000000/#$bg/g" -e "s/#1c1c26/#$surface/g" -e "s/#d8dae5/#$text/g" -e "s/#39ff14/#$accent/g" "$repo/config/firefox/userChrome.css" > "$out/firefox.css"
 cat > "$out/gtk.css" <<CSS
 @define-color tc_bg #$bg;
