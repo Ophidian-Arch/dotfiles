@@ -12,6 +12,7 @@ main() {
     if ! git -C "$repo" diff --quiet "$before" HEAD -- install.sh 'packages-*.txt'; then
         echo "Note: installer or package lists changed; not applied here."
     fi
+    [[ -e ~/.local/state/hypr-theme/waybar.css ]] || "$repo/config/hypr/scripts/theme-apply" green || echo "WARNING: theme setup failed"
     if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
         hyprctl reload
         hyprctl configerrors
