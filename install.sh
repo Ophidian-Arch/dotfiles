@@ -123,9 +123,9 @@ else
 fi
 
 # Select package tier
-[[ $USE_TUI == yes ]] || read -r -p "Package tier, standard or full [standard]: " TIER
+[[ $USE_TUI == yes ]] || read -r -p "Package tier, light, standard or full [standard]: " TIER
 TIER=${TIER:-standard}
-if [[ "$TIER" != "standard" && "$TIER" != "full" ]]; then
+if [[ "$TIER" != "light" && "$TIER" != "standard" && "$TIER" != "full" ]]; then
     echo "Unknown tier: $TIER"
     exit 1
 fi
@@ -186,7 +186,7 @@ if [[ $TIER == full ]]; then
     GPU_PKGS+=" $LIB32"
 fi
 
-PKGS=(base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER != full ]] || cat "${SCRIPT_DIR}/packages-full.txt"))
+PKGS=(base linux linux-firmware btrfs-progs networkmanager nano sudo $([[ $LUKS == yes ]] && echo cryptsetup) ${MICROCODE} ${GPU_PKGS} $(cat "${SCRIPT_DIR}/packages-common.txt") $([[ $TIER == light ]] || cat "${SCRIPT_DIR}/packages-standard.txt") $([[ $TIER != full ]] || cat "${SCRIPT_DIR}/packages-full.txt"))
 echo "Checking package names..."
 pacman -Sy
 if ! pacman -Sp "${PKGS[@]}" >/dev/null; then

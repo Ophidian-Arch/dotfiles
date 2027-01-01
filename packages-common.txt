@@ -6,8 +6,6 @@ brightnessctl
 btop
 btrfs-progs
 cliphist
-easyeffects
-lsp-plugins-lv2
 firefox
 fuzzel
 git
@@ -29,7 +27,6 @@ less
 linux
 mako
 man-db
-mesa-utils
 nano
 networkmanager
 network-manager-applet
@@ -70,9 +67,9 @@ xdg-desktop-portal-hyprland
 zram-generator
 mousepad
 ufw
-evtest
-helix
 imagemagick
-micro
 unzip
 fcitx5-bamboo
+ristretto
+zenity
+librsvg

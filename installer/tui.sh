@@ -10,7 +10,12 @@ TIMEZONE=$(pick_tz) || exit 1
 LOCALE=$(pick_locale) || exit 1
 PASS_HASH=$(ask_pass) || exit 1
 header
-TIER=$(menu "Package tier" standard full) || exit 1
+TIER=$(menu "Package tier" --selected="Standard  for everyday use" \
+    "Light     for older computers" \
+    "Standard  for everyday use" \
+    "Full      for gaming and creating") || exit 1
+TIER=${TIER%% *}
+TIER=${TIER,,}
 header
 LUKS=$(menu "Encrypt with LUKS?" no yes) || exit 1
 while true; do

@@ -1,0 +1,6 @@
+easyeffects
+lsp-plugins-lv2
+mesa-utils
+evtest
+helix
+micro

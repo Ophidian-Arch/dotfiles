@@ -1,2 +1,3 @@
 reaper
 steam
+gthumb
