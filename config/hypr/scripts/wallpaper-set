@@ -6,4 +6,4 @@ img=$(readlink -f "${1:?usage: wallpaper-set IMAGE}")
 out=~/.local/state/hypr-theme
 mkdir -p "$out"
 printf '$wall = %s\n' "$img" > "$out/wallpaper.conf"
-hyprctl hyprpaper wallpaper ",$img,cover"
+hyprctl hyprpaper wallpaper ",$img,cover" || echo "WARNING: wallpaper applies at next login" >&2

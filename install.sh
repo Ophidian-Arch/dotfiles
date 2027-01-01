@@ -423,6 +423,7 @@ runuser -u $NEW_USER -- bash -ec '
   ln -sf ~/dotfiles/local/share/applications/keybinds.desktop ~/.local/share/applications/keybinds.desktop
   mkdir -p ~/dotfiles/wallpapers
   [ -e ~/dotfiles/wallpapers/wall.png ] || cp ~/dotfiles/assets/default-wall.png ~/dotfiles/wallpapers/wall.png || echo "WARNING: wallpaper copy failed, continuing"
+  ~/dotfiles/config/hypr/scripts/theme-apply green || echo "WARNING: theme setup failed, continuing"
   if [ ! -e ~/.config/fcitx5/profile ]; then
     mkdir -p ~/.config/fcitx5 &&
     cp ~/dotfiles/config/fcitx5/profile ~/.config/fcitx5/ ||
@@ -440,7 +441,7 @@ runuser -u $NEW_USER -- bash -ec '
 # Set dark theme for GTK apps (requires dbus in chroot)
 runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' || echo "WARNING: gsettings failed, continuing"
 runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || echo "WARNING: gsettings failed, continuing"
-runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' || echo "WARNING: gsettings failed, continuing"
+runuser -u $NEW_USER -- dbus-run-session -- env XDG_RUNTIME_DIR=/tmp gsettings set org.gnome.desktop.interface icon-theme 'Ophidian-green' || echo "WARNING: gsettings failed, continuing"
 CHROOT_EOF
 
 

@@ -17,4 +17,4 @@ done
   (IFS=,; echo "Directories=${dirs[*]}")
   for d in "${dirs[@]}"; do printf '\n[%s]\nSize=%s\nContext=Places\n' "$d" "${d%%x*}"; done
 } > "$dir/index.theme"
-gsettings set org.gnome.desktop.interface icon-theme "$name"
+gsettings set org.gnome.desktop.interface icon-theme "$name" || echo "WARNING: icon theme not set" >&2
