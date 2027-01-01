@@ -1,17 +1,34 @@
+@define-color tc_bg #000000;
+@define-color tc_hi #2a2a3a;
+@define-color tc_accent #39ff14;
+@import "../../.local/state/hypr-theme/gtk.css";
 window, .background, headerbar, menubar, toolbar, statusbar,
 notebook, notebook header, stack, scrolledwindow, viewport, paned,
 .view, iconview, textview text, .sidebar, placessidebar list,
 menu, popover {
-  background-color: #000000;
+  background-color: @tc_bg;
   background-image: none;
 }
 .view:selected, iconview:selected, row:selected,
 textview text selection {
-  background-color: #2a2a3a;
+  background-color: @tc_hi;
 }
 rubberband, .rubberband,
 .view.rubberband, iconview.rubberband,
 treeview.view rubberband {
-  background-color: rgba(57, 255, 20, 0.15);
-  border: 1px solid #39ff14;
+  background-color: alpha(@tc_accent, 0.15);
+  border: 1px solid @tc_accent;
 }
+@define-color theme_selected_bg_color @tc_hi;
+@define-color theme_unfocused_selected_bg_color @tc_hi;
+*:selected, *:selected:focus, selection, menuitem:hover, modelbutton:hover {
+  background-color: @tc_hi;
+  background-image: none;
+}
+button.suggested-action {
+  background-color: @tc_hi;
+  background-image: none;
+  border-color: @tc_accent;
+  color: #ffffff;
+}
+menubar > menuitem:hover { background-color: @tc_hi; box-shadow: inset 0 -3px @tc_accent; color: #ffffff; }

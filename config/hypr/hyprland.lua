@@ -446,6 +446,7 @@ hl.bind(mainMod .. " + O", hl.dsp.window.set_prop({ prop = "opaque", value = "to
 
 -- Targeted opacity for GTK apps that cannot draw their own transparency
 hl.window_rule({ name = "thunar-opacity", match = { class = "^(thunar|Thunar)$" }, opacity = "0.75 0.70" })
+hl.window_rule({ name = "portal-opacity", match = { class = "^xdg-desktop-portal-gtk$" }, opacity = "0.75 0.70" })
 hl.window_rule({ name = "mousepad-opacity", match = { class = "^org\\.xfce\\.mousepad$" }, opacity = "0.75 0.70" })
 hl.window_rule({ name = "sublime-opacity", match = { class = "^sublime_text$" }, opacity = "0.75 0.70" })
 

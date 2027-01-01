@@ -1,9 +1,28 @@
-@define-color window_bg_color #000000;
-@define-color view_bg_color #000000;
-@define-color headerbar_bg_color #000000;
-@define-color sidebar_bg_color #000000;
-@define-color popover_bg_color #000000;
-@define-color dialog_bg_color #000000;
+@define-color tc_bg #000000;
+@define-color tc_hi #2a2a3a;
+@define-color tc_accent #39ff14;
+@import "../../.local/state/hypr-theme/gtk.css";
+@define-color window_bg_color @tc_bg;
+@define-color view_bg_color @tc_bg;
+@define-color headerbar_bg_color @tc_bg;
+@define-color sidebar_bg_color @tc_bg;
+@define-color popover_bg_color @tc_bg;
+@define-color dialog_bg_color @tc_bg;
 window, .background, .view, headerbar, popover > contents {
-  background-color: #000000;
+  background-color: @tc_bg;
+}
+@define-color accent_bg_color @tc_accent;
+@define-color accent_color @tc_accent;
+@define-color theme_selected_bg_color @tc_hi;
+@define-color theme_unfocused_selected_bg_color @tc_hi;
+*:selected, *:selected:focus, selection, menuitem:hover, modelbutton:hover {
+  background-color: @tc_hi;
+  background-image: none;
+}
+:root { --accent-bg-color: @tc_accent; --accent-color: @tc_accent; }
+button.suggested-action {
+  background-color: @tc_hi;
+  background-image: none;
+  border-color: @tc_accent;
+  color: #ffffff;
 }

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Usage: folder-icons COLOUR  (Papirus folders in that colour)
+set -euo pipefail
+c=${1:?usage: folder-icons COLOUR}
+name="Ophidian-$c"
+dir=~/.local/share/icons/$name
+dirs=()
+for s in 22 24 32 48 64; do
+  d="$dir/${s}x$s/places"; mkdir -p "$d"; dirs+=("${s}x$s/places")
+  for f in /usr/share/icons/Papirus/${s}x$s/places/{folder,user}-"$c"{,-*}.svg; do
+    [ -e "$f" ] || continue
+    n=${f##*/}; ln -sfn "$f" "$d/${n/-$c/}"
+  done
+  ln -sfn folder.svg "$d/inode-directory.svg"
+done
+{ printf '[Icon Theme]\nName=%s\nInherits=Papirus-Dark\n' "$name"
+  (IFS=,; echo "Directories=${dirs[*]}")
+  for d in "${dirs[@]}"; do printf '\n[%s]\nSize=%s\nContext=Places\n' "$d" "${d%%x*}"; done
+} > "$dir/index.theme"
+gsettings set org.gnome.desktop.interface icon-theme "$name"

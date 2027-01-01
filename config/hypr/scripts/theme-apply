@@ -16,6 +16,11 @@ selection_background #$highlight
 url_color #$accent
 EOF
 pkill -USR1 -x kitty || true
+cat > "$out/gtk.css" <<CSS
+@define-color tc_bg #$bg;
+@define-color tc_hi #$highlight;
+@define-color tc_accent #$accent;
+CSS
 cat > "$out/hyprlock.conf" <<LK
 \$tc_accent = rgba(${accent}cc)
 \$tc_check = rgba(${accent}ff)
@@ -69,4 +74,7 @@ cat > "$out/waybar.css" <<CSS
 CSS
 systemctl --user try-restart waybar.service || true
 "$repo/config/hypr/scripts/wallpaper-set" "$repo/assets/wallpapers/$theme.jpg"
+"$repo/config/hypr/scripts/folder-icons" "$theme"
+systemctl --user try-restart xdg-desktop-portal-gtk || true
+hyprctl clients | grep -qi 'class: thunar' || thunar -q >/dev/null 2>&1 || true
 echo "applied $theme"
