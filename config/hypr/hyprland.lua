@@ -136,6 +136,8 @@ hl.config({
             passes    = 1,
             vibrancy  = 0.1696,
             noise     = 0,
+            popups    = true,
+            popups_ignorealpha = 0.3,
         },
     },
 
