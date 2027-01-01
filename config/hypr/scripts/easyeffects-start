@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Start EasyEffects once a tray host exists, or after about 60 s anyway.
+command -v easyeffects >/dev/null || exit 0
 for _ in {1..120}; do
   busctl --user get-property org.kde.StatusNotifierWatcher \
     /StatusNotifierWatcher org.kde.StatusNotifierWatcher \
